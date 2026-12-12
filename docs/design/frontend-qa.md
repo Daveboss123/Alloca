@@ -1,0 +1,34 @@
+# Alloca frontend verification
+
+The production build runs at `http://127.0.0.1:3000/` on this workstation, reads the verified public Sui Testnet package, and serves REST and MCP on that same origin. The web app is not publicly hosted.
+
+## Reference and implementation
+
+- Compared the live AgentMail home page at 1440 px from top to footer and the hero/nav at 1920 and 390 px, supplemented by HEX and the free Arche reference. Preserved the split-copy hero, generous dark editorial rails, contrasting late close, tall proof slabs, and framed integrations. [Reference evidence](agentmail-reference-audit.md) distinguishes full checks from spot checks.
+- Alloca's registered-cell mark, cobalt pass, inventory field, receipt and technical diagrams are original. No AgentMail logo, text, proprietary typeface or artwork is bundled. The desktop art is authored SVG with an original pre-baked 17 KB grain tile. The mobile hero is a roughly 48 KB WebP rendered from Alloca's own pass and cropped responsively. All allowed motion is finite and optional.
+- Official SIL OFL Latin subsets of **Funnel Sans** and **JetBrains Mono** are self-hosted. Funnel Sans is the fallback actually declared by the reference for its licensed Aeonik Soft Pro, not a claim to reproduce that proprietary face.
+- Reused Frontend Atlas's hero choreography, SVG path draw, state-stage and reduced-motion guidance. Added Tailwind CSS/PostCSS and the official Sui dApp Kit Core/React. No smooth-scroll, WebGL, general-purpose component kit, or animation library is needed. Playwright Core was installed in the QA temporary directory, not added to the app runtime.
+
+## Production checks
+
+| Check | Actual result |
+|---|---|
+| Build and TypeScript | `npm run build` passed, including the production TypeScript check. |
+| Backend tests | **14 passed**. Added a test for same-port Next.js loopback alias handling, with mismatched port/scheme and non-loopback origins rejected. The previous **33 Move tests** passed; the Move package was not changed by this UI work. |
+| Landing page | Playwright against installed Chrome exercised workflow keyboard navigation, feature switching, hold expiry and release, recorded rejection link, MCP tab, FAQ, and real Testnet proof. Checked the page for overflow at 320/390/768/1024/1440/1920 px. |
+| Merchant Studio and Storefront | Verified the mobile menu, selected Drop and reservation data; loaded the actual catalog, a real drop's terms, and opened and dismissed the wallet picker. |
+| Gateway and Explorer | Verified a real discovery request and exact historical reservation via browser POST, a live receipt, committed rejection and Drop-scoped indexed rejection. |
+| Docs | Loaded the API documentation and checked the corrected 390 px layout. A narrow grid issue that could widen the entire page was fixed without hiding its code content. |
+| 404 and metadata | Unknown routes return HTTP 404 with the Alloca 404 page, a page-specific title, `noindex`, and no overflow at 1440 or 390 px. Open Graph, theme colour and sitemap/robots routes are present; sitemap and robots return 200. |
+| Live MCP | A real MCP SDK client connected to `http://127.0.0.1:3000/api/mcp`, listed **9 tools**, and called `list_drops` successfully against Testnet data. |
+| Browser console | Zero errors in the final functional smoke run. |
+| Package advisory check | No production dependency advisories reported by npm at the time of the check. Not an independent security audit. |
+| Unverified | No personal wallet extension was authorised for this browser run, so it did not sign a transaction in the UI. The separate [signed Testnet lifecycle](../technical/chain-evidence.md) verifies actual contract execution, purchase, rejection and receipt evidence. No public front-end/API deployment or physical-device run. |
+
+The read-only browser smoke is reproducible via `node scripts/verify-frontend.cjs` with `playwright-core` available through `NODE_PATH`, `AUDIT_BROWSER` pointing to Chrome, and `ALLOCA_PREVIEW_URL` targeting the running Testnet-backed app. `ALLOCA_UI_ARTIFACTS` enables screenshots. A POST used for historical verification reads evidence, not a transaction submission.
+
+## Frontend Atlas audit
+
+Ran the installed `motion-audit.mjs` for 15 scroll steps at **390, 768, 1440 and 1920 px**, in normal and reduced-motion mode, on the final production build. Across all eight runs: **0 px horizontal overflow**, **0 console errors**, **0 stuck invisible elements**; observed CLS was at most **0.001** and p95 frame intervals **16.8–16.9 ms**. The audit still exited with long-frame warnings, including a 581 ms outlier at 390 px and a 2,118 ms outlier at 1440 px in normal mode. Reduced motion at 390 and 768 px had no long frames in this run. These are headless lab observations with screenshot capture, not field-performance guarantees. The mobile WebP, pre-baked grain and interaction-only panel motion reduce paint on page load while retaining the original art and desktop entrance.
+
+Machine-local artefacts: `%LOCALAPPDATA%/Temp/opencode/alloca-ui-qa/release-screens/` and `%LOCALAPPDATA%/Temp/opencode/alloca-ui-qa/atlas-latest/report.json`. Only original site captures, not reference imagery, belong to the product verification.

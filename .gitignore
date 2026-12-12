@@ -1,0 +1,14 @@
+/node_modules/
+/.next/
+/contracts/alloca/build/
+/contracts/alloca/Published.toml
+/contracts/alloca/Pub.*.toml
+/.sui/
+/.vercel/
+/next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+*.log
+*.keystore
+*.pem

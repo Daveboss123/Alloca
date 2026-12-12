@@ -1,0 +1,3 @@
+[package]
+name = "alloca"
+edition = "2024"
