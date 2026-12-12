@@ -81,6 +81,9 @@
 .demo-hint-link:hover { text-decoration:underline; text-underline-offset:3px; }
 .demo-mobile-note { display:none; }
 .console-header nav .console-demo-link { color:#c4e0fb; }
+.panel-head-actions { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.panel-head-actions .button { font-size:12px; min-height:32px; }
+.panel-small { font-size:11px; color:#9b978d; margin-top:-6px; }
 .sample-agent { justify-self:start; display:inline-flex; align-items:center; gap:5px; color:var(--blue-text); font-size:12px; padding:0; margin-top:-5px; background:none; border:0; }
 .sample-agent:hover { text-decoration:underline; text-underline-offset:3px; }
 
