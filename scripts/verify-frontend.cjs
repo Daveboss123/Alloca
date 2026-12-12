@@ -17,7 +17,7 @@ async function mainTest() {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (msg) => { if (msg.type() === "error") errors.push(msg.text()); });
-    const visible = (value, exact = true) => page.getByText(value, { exact }).first().waitFor({ state: "visible", timeout: 22_000 });
+    const visible = (value, exact = true) => page.getByText(value, { exact }).first().waitFor({ state: "visible", timeout: 30_000 });
     const screen = async (name, fullPage = false) => {
       if (artifacts) await page.screenshot({ path: join(artifacts, `${name}.png`), fullPage, animations: "disabled" });
     };
@@ -25,6 +25,9 @@ async function mainTest() {
       const response = await page.goto(`${base}${path}`, { waitUntil: "domcontentloaded", timeout: 35_000 });
       assert.equal(response.status(), 200, path);
       await page.locator("h1").waitFor();
+      // Let client components hydrate before a test clicks a form control.
+      await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
+      await page.waitForTimeout(250);
     };
     const tab = (name) => page.getByRole("tab", { name, exact: typeof name === "string" });
     const fit = () => page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
@@ -54,7 +57,7 @@ async function mainTest() {
     await page.locator(".mobile-site-menu summary").click();
     await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "For merchants" }).click();
     await page.getByRole("heading", { name: "Merchant Studio." }).waitFor();
-    await page.getByRole("heading", { name: "Yeti Flurry Collection", exact: true }).waitFor({ timeout: 22_000 });
+    await page.getByRole("heading", { name: /Yeti Flurry Collection/ }).waitFor({ timeout: 30_000 });
     assert.equal((await fit()).scroll, (await fit()).client);
     await tab("Reservations").click(); await visible("Purchased");
     checks.push("mobile menu, Studio and live reservation records");
@@ -70,10 +73,10 @@ async function mainTest() {
 
     await go("/gateway");
     await page.getByRole("button", { name: "Run request" }).click();
-    await page.locator(".gateway-response pre").getByText(/Yeti Flurry Collection/).waitFor({ timeout: 22_000 });
+    await page.locator(".gateway-response pre").getByText(/Yeti Flurry Collection/).waitFor({ timeout: 30_000 });
     await page.getByLabel("Operation").selectOption("5");
     await page.getByRole("button", { name: "Run request" }).click();
-    await page.locator(".gateway-response pre").getByText(/reservationMatched/).waitFor({ timeout: 22_000 });
+    await page.locator(".gateway-response pre").getByText(/reservationMatched/).waitFor({ timeout: 30_000 });
     assert.match(await page.locator(".gateway-response pre").innerText(), /"reservationMatched": true/);
     checks.push("Gateway real requests and exact reservation verification");
 

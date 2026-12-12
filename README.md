@@ -2,7 +2,7 @@
 
 Alloca is a Sui reservation protocol for the [CLAY (Code Like a Yeti) hackathon](https://hackathon.lofitheyeti.com/). Agents can reserve inventory under a narrowly scoped permission. Only the customer can sign and pay for the order.
 
-Alloca includes the **Testnet-verified backend and a local web application**: the Move package, Next.js REST and MCP gateway, public landing page, Merchant Studio, Customer Storefront, Agent Gateway and Protocol Explorer. The Move package is public. The website and API run locally; they are not publicly hosted from this workstation. The protocol is not independently audited.
+Alloca includes the **Testnet-verified backend and a deployed web application**: the Move package, Next.js REST and MCP gateway, public landing page, Merchant Studio, Customer Storefront, Agent Gateway and Protocol Explorer. The site is live at **https://alloca-dave-a75b.vercel.app**. The Move package is public. The protocol is not independently audited, and the source repository is currently private.
 
 - [Authoritative product blueprint](docs/product/Alloca-project-blueprint.md)
 - [Protocol, trust model, and implementation decisions](docs/technical/protocol.md)

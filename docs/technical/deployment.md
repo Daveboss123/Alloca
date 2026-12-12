@@ -2,6 +2,20 @@
 
 The application is a standard Next.js 16 app. It has no database and needs no server signer, so it can run on Vercel's free plan or any Node.js 24 host.
 
+## Current deployment
+
+| Item | Value |
+|---|---|
+| Live site | https://alloca-dave-a75b.vercel.app |
+| Vercel project | `alloca` on team `team_nYeRt65eUjsMoUxjjSsq4roh` (project `prj_7vgLSmXql5yN4US7z2wAIj8MjsFq`) |
+| Source | `Daveboss123/Alloca` — currently **private** |
+| Runtime | Next.js on Node.js 24, production branch `main` |
+| Protection | Vercel Authentication and password protection disabled for public access |
+| Data | Live Sui Testnet package and registry from [chain evidence](chain-evidence.md) |
+
+Verified on 12 December 2026: `/api/health`, `/api/v1/protocol`, `/store` and `/sitemap.xml` returned 200 on the public origin; the browser suite passed against the hosted URL; and an MCP client listed nine tools locally. The private repository means the CLAY checklist's public-repository requirement is not yet satisfied.
+
+
 ## Required environment variables
 
 | Variable | Value |
