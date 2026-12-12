@@ -20,7 +20,7 @@ The production build runs at `http://127.0.0.1:3000/` on this workstation and at
 | Gateway and Explorer | Verified a real discovery request and exact historical reservation via browser POST, a live receipt, committed rejection and Drop-scoped indexed rejection. |
 | Docs | Loaded the API documentation and checked the corrected 390 px layout. A narrow grid issue that could widen the entire page was fixed without hiding its code content. |
 | 404 and metadata | Unknown routes return HTTP 404 with the Alloca 404 page, a page-specific title, `noindex`, and no overflow at 1440 or 390 px. Open Graph, theme colour and sitemap/robots routes are present; sitemap and robots return 200. |
-| Live MCP | A real MCP SDK client connected to `http://127.0.0.1:3000/api/mcp`, listed **9 tools**, and called `list_drops` successfully against Testnet data. |
+| Live MCP | A real MCP SDK client connected to `http://127.0.0.1:3000/api/mcp` and the hosted `/api/mcp`, listed **9 tools**, and called `list_drops` successfully against Testnet data. |
 | Public deployment | **https://alloca-dave-a75b.vercel.app** built from a private GitHub repository on Vercel, Node 24, with the same Testnet package and registry. `/api/health`, `/api/v1/protocol`, `/store`, `/sitemap.xml` and the public origin all returned 200. The full browser suite above was re-run against the hosted URL and passed with zero console errors, including a real Gateway POST from the deployed origin. |
 | Browser console | Zero errors in the final functional smoke run. |
 | Package advisory check | No production dependency advisories reported by npm at the time of the check. Not an independent security audit. |

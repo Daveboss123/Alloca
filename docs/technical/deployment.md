@@ -13,7 +13,7 @@ The application is a standard Next.js 16 app. It has no database and needs no se
 | Protection | Vercel Authentication and password protection disabled for public access |
 | Data | Live Sui Testnet package and registry from [chain evidence](chain-evidence.md) |
 
-Verified on 12 December 2026: `/api/health`, `/api/v1/protocol`, `/store` and `/sitemap.xml` returned 200 on the public origin; the browser suite passed against the hosted URL; and an MCP client listed nine tools locally. The private repository means the CLAY checklist's public-repository requirement is not yet satisfied.
+Verified on 12 December 2026: `/api/health`, `/api/v1/protocol`, `/store` and `/sitemap.xml` returned 200 on the public origin; the browser suite passed against the hosted URL; and an MCP client listed nine tools against both the local and hosted endpoints. The private repository means the CLAY checklist's public-repository requirement is not yet satisfied.
 
 
 ## Required environment variables
