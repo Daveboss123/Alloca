@@ -92,6 +92,17 @@ async function mainTest() {
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal((await fit()).scroll, (await fit()).client);
     checks.push("Docs and mobile layout");
+
+    await go("/demo"); await page.getByRole("heading", { name: /Five steps/ }).waitFor();
+    assert.equal(await page.locator(".demo-step").count(), 5);
+    await page.getByRole("button", { name: "Mark step done" }).first().click();
+    await visible("1 of 5");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await visible("1 of 5");
+    await page.getByRole("button", { name: "Reset progress" }).click();
+    await visible("0 of 5");
+    assert.equal((await fit()).scroll, (await fit()).client);
+    checks.push("guided walkthrough, persisted progress and mobile layout");
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ checks, errors }));
   } finally { await browser.close(); }

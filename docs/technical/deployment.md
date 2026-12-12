@@ -7,13 +7,14 @@ The application is a standard Next.js 16 app. It has no database and needs no se
 | Item | Value |
 |---|---|
 | Live site | https://alloca-app.vercel.app |
+| Legacy alias | https://alloca-dave-a75b.vercel.app (still resolves, not canonical) |
 | Vercel project | `alloca` on team `team_nYeRt65eUjsMoUxjjSsq4roh` (project `prj_7vgLSmXql5yN4US7z2wAIj8MjsFq`) |
 | Source | `Daveboss123/Alloca` — now **public** |
 | Runtime | Next.js on Node.js 24, production branch `main` |
 | Protection | Vercel Authentication and password protection disabled for public access |
 | Data | Live Sui Testnet package and registry from [chain evidence](chain-evidence.md) |
 
-Verified on 12 December 2026: `/api/health`, `/api/v1/protocol`, `/store` and `/sitemap.xml` returned 200 on the public origin; the browser suite passed against the hosted URL; and an MCP client listed nine tools against both the local and hosted endpoints. The public repository satisfies the CLAY checklist's public-repository requirement.
+Verified on 12 December 2026: `/api/health`, `/api/v1/protocol`, `/store`, `/demo` and `/sitemap.xml` returned 200 on the public origin; the browser suite passed against the hosted URL, including the guided walkthrough; and an MCP client listed nine tools against both the local and hosted endpoints. The public repository satisfies the CLAY checklist's public-repository requirement.
 
 
 ## Required environment variables
