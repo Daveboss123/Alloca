@@ -5,7 +5,7 @@ import { addressLike, digestLike, short, sui, timestamp } from "@/lib/site/api";
 import type { ReadOf, TxEvidence } from "@/lib/site/api";
 import { demo, trace } from "@/lib/site/evidence";
 import { useRead } from "@/lib/site/use-read";
-import { Console, Field, MetricStrip, Panel } from "./console";
+import { Console, DemoHint, Field, MetricStrip, Panel } from "./console";
 import { Glyph } from "./marks";
 import { AppLink, Identifier, ReadState, Tabs, Tone } from "./ui";
 
@@ -19,6 +19,7 @@ export function Explorer({ query }: { query: { transaction?:string; receipt?:str
   const [digest,setDigest]=useState(digestLike(query.transaction??"")?query.transaction!:demo.purchase);
   const inspect=(id:string)=>{setDigest(id);setView(7);};
   return <Console surface="explorer" eyebrow="04 / PROTOCOL EXPLORER" title="Follow the evidence." description="Read Alloca’s public chain state, confirmed transactions and indexed activity. Sources are labelled separately." action={<AppLink href="/docs">Read the API docs</AppLink>}>
+    <DemoHint step="STEP 03" title="Compare a purchase with a rejection">Open the recorded receipt, then the duplicate rejection. Both are committed Sui Testnet transactions, not sample rows.</DemoHint>
     <Tabs items={views} active={view} change={setView} label="Protocol evidence categories" className="explorer-tabs">
       {view===0&&<Registry/>}{view===1&&<Drops select={(id)=>{setDrop(id);setView(2);}}/>}
       {view===2&&<Reservations id={dropId} change={setDrop} select={(id)=>{setReceipt(id);setView(4);}}/>}{view===3&&<PermitLookup initial={query.permit}/>}

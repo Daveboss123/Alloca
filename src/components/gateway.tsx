@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { addressLike, digestLike, readApi } from "@/lib/site/api";
 import { demo, trace } from "@/lib/site/evidence";
-import { Console, Field, Panel } from "./console";
+import { Console, DemoHint, Field, Panel } from "./console";
 import { DeveloperPanel } from "./landing-interactions";
 import { Glyph } from "./marks";
 import { AppLink, Copy, ReadState, Tone } from "./ui";
@@ -27,6 +27,7 @@ export function Gateway() {
   useEffect(()=>{setOrigin(window.location.origin);},[]);
   const endpoint=`${origin}/api/mcp`;
   return <Console surface="gateway" eyebrow="03 / AGENT GATEWAY" title="An integration, not a chatbot." description="Discover inventory, check a grant, and prepare a hold. Your agent signs with its own authorised wallet." action={<AppLink href="/docs">API documentation</AppLink>}>
+    <DemoHint step="STEP 04" title="Run a real request">Press Run request for a live catalog read. Then choose Verify a reservation and run the prefilled check. No wallet is needed.</DemoHint>
     <div className="console-two gateway-top"><Panel title="Connect via MCP" eyebrow="STREAMABLE HTTP"><p className="panel-text">Add this server to a Streamable HTTP–compatible MCP client. Initialise it and list the real tools.</p><div className="endpoint-line"><code className="wrap-code">{endpoint}</code><Copy value={endpoint} name="Copy MCP URL" compact/></div><ol className="simple-steps"><li>Read a drop and its reservation policy.</li><li>Check the supplied permit and request a proposal.</li><li>Review, sign locally, submit, and verify the digest.</li></ol></Panel><Panel title="The signing boundary" eyebrow="RESERVATION ONLY"><div className="gateway-boundary"><Glyph name="terminal" size={23}/><span>Agent runtime</span><Glyph name="arrow" size={14}/><span>Unsigned proposal</span></div><p className="panel-text">Connect using the agent&apos;s own signer outside Alloca. A successful preparation is not a confirmed reservation. It never authorises customer payment.</p><AppLink href={trace(demo.reserve)}>Inspect a confirmed integration run</AppLink></Panel></div>
     <Panel title="Available MCP tools" eyebrow="LIVE PROTOCOL INTERFACE"><div className="tool-list">{toolList.map(([name,kind,text])=><div key={name}><code className="wrap-code">{name}</code><Tone state={kind==="Prepare"?"held":"active"}>{kind}</Tone><p>{text}</p></div>)}</div></Panel>
     <Panel title="Try the actual API" eyebrow="READS AND UNSIGNED PROPOSALS"><div className="gateway-query"><form className="console-form" onSubmit={async (event)=>{

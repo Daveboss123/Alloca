@@ -1,6 +1,6 @@
 # Alloca frontend verification
 
-The production build runs at `http://127.0.0.1:3000/` on this workstation and at **https://alloca-dave-a75b.vercel.app**, reads the verified public Sui Testnet package, and serves REST and MCP on the same origin. The hosted project uses Vercel deployment protection turned off so a judge or visitor can open it without an account.
+The production build runs at `http://127.0.0.1:3000/` on this workstation and at **https://alloca-app.vercel.app**, reads the verified public Sui Testnet package, and serves REST and MCP on the same origin. The hosted project uses Vercel deployment protection turned off so a judge or visitor can open it without an account.
 
 ## Reference and implementation
 
@@ -21,8 +21,9 @@ The production build runs at `http://127.0.0.1:3000/` on this workstation and at
 | Docs | Loaded the API documentation and checked the corrected 390 px layout. A narrow grid issue that could widen the entire page was fixed without hiding its code content. |
 | 404 and metadata | Unknown routes return HTTP 404 with the Alloca 404 page, a page-specific title, `noindex`, and no overflow at 1440 or 390 px. Open Graph, theme colour and sitemap/robots routes are present; sitemap and robots return 200. |
 | Live MCP | A real MCP SDK client connected to `http://127.0.0.1:3000/api/mcp` and the hosted `/api/mcp`, listed **9 tools**, and called `list_drops` successfully against Testnet data. |
-| Public deployment | **https://alloca-dave-a75b.vercel.app** built from a private GitHub repository on Vercel, Node 24, with the same Testnet package and registry. `/api/health`, `/api/v1/protocol`, `/store`, `/sitemap.xml` and the public origin all returned 200. The full browser suite above was re-run against the hosted URL and passed with zero console errors, including a real Gateway POST from the deployed origin. |
+| Public deployment | **https://alloca-app.vercel.app** built from the public GitHub repository on Vercel, Node 24, with the same Testnet package and registry. `/api/health`, `/api/v1/protocol`, `/store`, `/sitemap.xml` and the public origin all returned 200. The full browser suite above was re-run against the hosted URL and passed with zero console errors, including a real Gateway POST from the deployed origin. |
 | Browser console | Zero errors in the final functional smoke run. |
+| Guided walkthrough | `/demo` was checked at 1440 and 390 px: five steps, persisted completion state, reset, no-JS-visible content, no overflow, and a wallet-only step clearly separated. Contextual step hints were verified on Storefront, Studio, Gateway and Explorer. |
 | Package advisory check | No production dependency advisories reported by npm at the time of the check. Not an independent security audit. |
 | Unverified | No personal wallet extension was authorised for this browser run, so it did not sign a transaction in the UI. The separate [signed Testnet lifecycle](../technical/chain-evidence.md) verifies actual contract execution, purchase, rejection and receipt evidence. No physical-device run, custom domain, or independent security audit. |
 

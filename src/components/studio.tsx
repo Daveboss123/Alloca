@@ -7,7 +7,7 @@ import type { Drop, ProposalInput, ReadOf } from "@/lib/site/api";
 import { demo, trace } from "@/lib/site/evidence";
 import { useRead } from "@/lib/site/use-read";
 import { DropIllustration } from "./art";
-import { Console, Field, MetricStrip, Panel } from "./console";
+import { Console, DemoHint, Field, MetricStrip, Panel } from "./console";
 import { Glyph } from "./marks";
 import type { GlyphName } from "./marks";
 import { AppLink, Identifier, ReadState, Tabs, Tone } from "./ui";
@@ -43,6 +43,7 @@ function StudioBody() {
     void write.submit(signer=>({action,signer,dropId:drop.id}),label);
   }
   return <Console surface="studio" eyebrow="01 / MERCHANT STUDIO" title="Merchant Studio." description="Set the rules for each drop and inspect exactly how its inventory moves." action={<WalletButton/>}>
+    <DemoHint step="FOR JUDGES" title="Read the merchant side without a wallet">The recorded drop belongs to the sample merchant. Inspect its terms, availability and reservations here; the wallet signature step lives in the Storefront.</DemoHint>
     {!wallet.address?<div className="console-note"><Glyph name="rules" size={20}/><div><strong>Read-only preview</strong><p>The recorded Testnet drop shows the workspace without a merchant wallet.</p></div><WalletButton/></div>:!wallet.testnet?<div className="console-note"><Glyph name="wallet" size={20}/><p>Connect a Sui Testnet account to manage inventory.</p></div>:null}
     <WriteFeedback status={write.status}/>
     <Tabs items={views} active={view} change={(index)=>{setView(index);setResPage(undefined);setActivityCursor(undefined);setForm(null);}} label="Merchant Studio" vertical className="studio-tabs" render={(name,i)=><><Glyph name={icons[i]} size={16}/><span>{name}</span></>}>

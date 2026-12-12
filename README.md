@@ -2,7 +2,7 @@
 
 Alloca is a Sui reservation protocol for the [CLAY (Code Like a Yeti) hackathon](https://hackathon.lofitheyeti.com/). Agents can reserve inventory under a narrowly scoped permission. Only the customer can sign and pay for the order.
 
-Alloca includes the **Testnet-verified backend and a deployed web application**: the Move package, Next.js REST and MCP gateway, public landing page, Merchant Studio, Customer Storefront, Agent Gateway and Protocol Explorer. The site is live at **https://alloca-dave-a75b.vercel.app**. The Move package is public. The protocol is not independently audited, and the source repository is currently private.
+Alloca includes the **Testnet-verified backend and a deployed web application**: the Move package, Next.js REST and MCP gateway, public landing page, Merchant Studio, Customer Storefront, Agent Gateway and Protocol Explorer. The site is live at **https://alloca-app.vercel.app**. The Move package is public. The protocol is not independently audited, and the source repository is public.
 
 - [Authoritative product blueprint](docs/product/Alloca-project-blueprint.md)
 - [Protocol, trust model, and implementation decisions](docs/technical/protocol.md)
@@ -12,6 +12,10 @@ Alloca includes the **Testnet-verified backend and a deployed web application**:
 - [AgentMail reference audit](docs/design/agentmail-reference-audit.md) and [Alloca frontend handoff](docs/design/page-structure.md)
 - [Frontend browser QA and motion report](docs/design/frontend-qa.md)
 - [Deployment runbook](docs/technical/deployment.md)
+
+## Judge walkthrough
+
+Open **https://alloca-app.vercel.app/demo** for a five-step, roughly four-minute walkthrough. The first four steps are read-only and need no wallet. Step 05 is a real Sui Testnet permit signature you approve in your own wallet. The same page is available locally at `/demo`.
 
 ## Run locally
 

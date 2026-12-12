@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { addressLike, duration, mist, sameAddress, sui, timestamp } from "@/lib/site/api";
 import type { Drop, ReadOf, Reservation } from "@/lib/site/api";
 import { demo } from "@/lib/site/evidence";
 import { useRead } from "@/lib/site/use-read";
 import { DropIllustration } from "./art";
-import { Console, Field, MetricStrip, Panel } from "./console";
+import { Console, DemoHint, Field, MetricStrip, Panel } from "./console";
 import { Glyph } from "./marks";
 import { AppLink, Identifier, ReadState, Tone } from "./ui";
 import { useCustomerWallet, useWalletWrite, WalletButton, WalletRoot, WriteFeedback } from "./wallet";
@@ -24,6 +24,7 @@ function Catalog() {
   const [before,setBefore]=useState<string>();
   const drops=useRead<ReadOf<"listDrops">>(`drops?state=active${before?`&before=${encodeURIComponent(before)}`:""}`);
   return <Console surface="store" eyebrow="02 / CUSTOMER STOREFRONT" title="Browse the drops." description="Read each drop's terms before granting permission. An agent can reserve a unit; only you can sign payment." action={<WalletButton/>}>
+    <DemoHint step="STEP 02" title="Inspect a live drop">Open the Yeti drop and compare its price, availability and hold window. No wallet is needed for this step.</DemoHint>
     <div className="console-note"><Glyph name="slot" size={20}/><div><strong>Public Testnet catalog</strong><p>Test inventory is illustrative merchandise. Prices and availability are actual on-chain values.</p></div><Link href={`/store/${demo.drop}`} prefetch={false} className="text-link">Verified Yeti drop <Glyph name="north" size={14}/></Link></div>
     <section className="catalog-section" aria-label="Active drops"><header className="line-head"><h2>Active allocations</h2><button type="button" className="button button--quiet" onClick={drops.reload}>Refresh</button></header>
     <ReadState loading={drops.loading} error={drops.error} empty={!drops.loading&&drops.data?.items.length===0?"No active drops on this page.":undefined} onRetry={drops.reload}/>
@@ -47,21 +48,23 @@ function DropDetail({ id }: { id: string }) {
   const drop=dropState.data?.drop;
   const [formError,setFormError]=useState("");
   const [permitForm,setPermitForm]=useState(false);
+  const agentInput=useRef<HTMLInputElement>(null);
   const allow=Boolean(wallet.address&&wallet.testnet&&dropState.data?.network==="testnet");
   const active=hold.data?.activeReservation;
   const connectedTone=wallet.address&&!wallet.testnet?"Connect a Testnet account before creating permissions or signing checkout.":null;
   const dropPermits=permits.data?.items.filter((permit)=>sameAddress(permit.dropId,id));
   return <Console surface="store" eyebrow="02 / DROP DETAILS" title={drop?.name ?? "Drop details."} description={drop?.description || "Review the on-chain inventory and checkout terms."} action={<WalletButton/>}>
     <div className="breadcrumb"><Link className="text-link" href="/store" prefetch={false}>Storefront</Link><Glyph name="chevron" size={13}/><span>{drop?.name || "Drop"}</span></div>
+    <DemoHint step="STEP 05" title="Make a real signature">Connect a Testnet wallet, then grant a permit to any Sui address. If you only have one wallet, use the sample agent button. Approve it, wait for confirmation, then revoke it.</DemoHint>
     <ReadState loading={dropState.loading} error={!valid?"Enter a valid Sui Drop ID.":dropState.error} onRetry={valid?dropState.reload:undefined}/>
     {drop&&<>
       <div className="drop-detail-grid"><div className="drop-visual"><DropIllustration alt={drop.id!==demo.drop}/><div className="stage-caption eyebrow"><span>ALLOCATION REGISTER</span><span>{dropState.data?.network} / ILLUSTRATION</span></div></div><Panel title="Reservation terms" eyebrow="DIRECT CHAIN READ" action={<Tone state={drop.state}/>}><MetricStrip entries={[{label:"Available",value:drop.available},{label:"Price",value:sui(drop.priceMist),unit:"SUI"}]}/><dl className="data-list"><div><dt>Hold window</dt><dd>{duration(drop.holdMs)}</dd></div><div><dt>Purchases per wallet</dt><dd>{drop.customerCap}</dd></div><div><dt>Checkout signer</dt><dd>Customer wallet only</dd></div><div><dt>Drop ID</dt><dd><Identifier id={drop.id} href={drop.explorerUrl} kind="drop ID"/></dd></div></dl><ReadState error={policy.error} onRetry={policy.reload}/></Panel></div>
       <WriteFeedback status={write.status}/>{connectedTone&&<div className="console-note"><Glyph name="wallet"/><p>{connectedTone}</p></div>}
-      <div className="console-two"><Panel title="Agent permissions" eyebrow="ONE AGENT / ONE DROP" action={allow&&<button type="button" className="button button--blue" onClick={()=>setPermitForm((s)=>!s)} aria-expanded={permitForm}><Glyph name={permitForm?"close":"plus"} size={15}/>{permitForm?"Close form":"Grant permit"}</button>}>
+      <div className="console-two"><Panel id="permits" title="Agent permissions" eyebrow="ONE AGENT / ONE DROP" action={allow&&<button type="button" className="button button--blue" onClick={()=>setPermitForm((s)=>!s)} aria-expanded={permitForm}><Glyph name={permitForm?"close":"plus"} size={15}/>{permitForm?"Close form":"Grant permit"}</button>}>
       <p className="panel-text">The agent can reserve under these limits. It cannot buy for you.</p>
       {!walletAddress&&<div className="inline-connect"><WalletButton/> <span>Connect a wallet to grant, view or revoke a permit.</span></div>}
       {permitForm&&allow&&<form className="console-form" onSubmit={(e)=>{e.preventDefault();setFormError("");const fields=new FormData(e.currentTarget);const agent=String(fields.get("agent")??"").trim();try{if(!addressLike(agent))throw new Error("Enter a valid Sui agent address.");const maxPriceMist=mist(String(fields.get("ceiling")));const expiryMinutes=BigInt(String(fields.get("minutes")));const usageLimit=String(fields.get("uses"));if(!/^[1-9]\d{0,3}$/.test(usageLimit)||expiryMinutes<1n||expiryMinutes>1440n)throw new Error("Use 1–1440 minutes and a positive use count.");const expiresAtMs=String(BigInt(Date.now())+60_000n*expiryMinutes);void write.submit((signer)=>({action:"create_permit",signer,agent,dropId:drop.id,expiresAtMs,maxPriceMist,usageLimit}),"Permit creation");}catch(err){setFormError(err instanceof Error?err.message:"Invalid permit details.");}}}>
-        <Field name="Agent wallet address"><input name="agent" required placeholder="0x…" autoComplete="off" spellCheck={false}/></Field><div className="form-row"><Field name="Maximum price (SUI)"><input name="ceiling" defaultValue={sui(drop.priceMist)} required inputMode="decimal"/></Field><Field name="Expires in minutes"><input name="minutes" type="number" min={1} max={1440} defaultValue={60} required/></Field><Field name="Allowed uses"><input name="uses" type="number" min={1} max={9999} defaultValue={1} required/></Field></div>
+        <Field name="Agent wallet address" help="The agent signs its own reservation. For this test, any Sui address works."><input ref={agentInput} name="agent" required placeholder="0x…" autoComplete="off" spellCheck={false}/></Field><button type="button" className="sample-agent" onClick={()=>{if(agentInput.current)agentInput.current.value=demo.agent;}}>Use the sample agent address <Glyph name="arrow" size={13}/></button><div className="form-row"><Field name="Maximum price (SUI)"><input name="ceiling" defaultValue={sui(drop.priceMist)} required inputMode="decimal"/></Field><Field name="Expires in minutes"><input name="minutes" type="number" min={1} max={1440} defaultValue={60} required/></Field><Field name="Allowed uses"><input name="uses" type="number" min={1} max={9999} defaultValue={1} required/></Field></div>
         {formError&&<p className="form-error" role="alert">{formError}</p>}<button className="button button--blue" disabled={write.busy}>Review and sign permit <Glyph name="arrow"/></button></form>}
       {walletAddress&&<><ReadState loading={permits.loading} error={permits.error} empty={!permits.loading&&dropPermits?.length===0?"No permits for your wallet on this drop.":undefined} onRetry={permits.reload}/>{dropPermits?.map(permit=><div key={permit.id} className="record-row"><div className="record-main"><Tone state={permit.status}/><Identifier id={permit.id} href={permit.explorerUrl} kind="permit ID"/><p className="mono">Agent {permit.agent.slice(0,10)}… · {permit.remaining} uses left</p><p>Maximum {sui(permit.maxPriceMist)} SUI · {timestamp(permit.expiresAtMs)}</p></div>{allow&&!permit.revoked&&<button className="button" type="button" disabled={write.busy} onClick={()=>void write.submit(signer=>({action:"revoke_permit",permitId:permit.id,signer}),"Permit revocation")}>Revoke</button>}</div>)}</>}
        </Panel><Panel title="Your reservation" eyebrow="CUSTOMER-SIGNED CHECKOUT" action={walletAddress&&<button type="button" className="button button--quiet" onClick={()=>{hold.reload();reservations.reload();dropState.reload();}}>Refresh status</button>}>

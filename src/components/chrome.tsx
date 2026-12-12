@@ -15,21 +15,21 @@ export function SiteHeader() {
   const menu = useRef<HTMLDetailsElement>(null);
   const close = () => { if (menu.current) menu.current.open = false; };
   return <>
-    <div className="announcement"><a href={scanTx(demo.publication)} target="_blank" rel="noreferrer"><span className="status-dot"/> Published on Sui Testnet <Glyph name="north" size={12}/></a></div>
+    <div className="announcement"><Link href="/demo" prefetch={false}><span className="status-dot"/> Sui Testnet live <span aria-hidden="true">·</span> Start the 3-minute demo <Glyph name="north" size={12}/></Link></div>
     <header className="site-header"><div className="shell site-header-inner">
       <Brand/>
       <nav className="site-nav" aria-label="Main navigation">{navigation.map(([name,url])=><Link key={name} href={url} prefetch={false}>{name}</Link>)}</nav>
-      <div className="site-actions"><Link href="/docs" prefetch={false} className="button button--quiet">Docs</Link><Link className="button button--paper" href="/store" prefetch={false}>Open demo <Glyph name="north" size={13}/></Link></div>
+      <div className="site-actions"><Link href="/docs" prefetch={false} className="button button--quiet">Docs</Link><Link className="button button--paper" href="/demo" prefetch={false}>Start demo <Glyph name="north" size={13}/></Link></div>
       <details ref={menu} className="mobile-site-menu" onKeyDown={(event)=>{if(event.key==="Escape" && menu.current?.open){close();menu.current.querySelector("summary")?.focus();}}}>
         <summary aria-label="Navigation menu"><Glyph name="menu"/><Glyph name="close"/></summary>
-        <nav aria-label="Mobile navigation">{navigation.map(([name,url])=><Link onClick={close} key={name} href={url} prefetch={false}>{name}</Link>)}<Link href="/docs" onClick={close}>Docs</Link><Link href="/store" onClick={close} className="button button--blue">Open demo <Glyph name="north"/></Link></nav>
+        <nav aria-label="Mobile navigation">{navigation.map(([name,url])=><Link onClick={close} key={name} href={url} prefetch={false}>{name}</Link>)}<Link href="/docs" onClick={close}>Docs</Link><Link href="/demo" onClick={close} className="button button--blue">Start demo <Glyph name="north"/></Link></nav>
       </details>
     </div></header>
   </>;
 }
 
 const footerGroups = [
-  { title: "Product", links: [["How it works", "/#how-it-works"], ["Merchant Studio", "/studio"], ["Storefront", "/store"], ["Security", "/#security"]] },
+  { title: "Product", links: [["How it works", "/#how-it-works"], ["Judge walkthrough", "/demo"], ["Merchant Studio", "/studio"], ["Storefront", "/store"], ["Security", "/#security"]] },
   { title: "Build", links: [["Agent Gateway", "/gateway"], ["Protocol Explorer", "/explorer"], ["Documentation", "/docs"], ["Sui Testnet", scanTx(demo.publication)]] },
 ];
 export function SiteFooter() {
