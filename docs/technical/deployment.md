@@ -14,7 +14,7 @@ The application is a standard Next.js 16 app. It has no database and needs no se
 | Protection | Vercel Authentication and password protection disabled for public access |
 | Data | Live Sui Testnet package and registry from [chain evidence](chain-evidence.md) |
 
-Verified on 26 December 2026 (local production build before deployment): the five-step judge demo, how-to guide, Agent Workbench read-only inspection and pruned-transaction fallback were tested with the browser suite. The hosted verification is recorded below after deployment.
+Verified on 26 December 2026: the public origin returned 200 for `/`, `/guide`, `/demo`, `/gateway`, `/api/v1/protocol` and `/sitemap.xml` (which now includes `/guide`). The full browser suite passed against the hosted URL with zero console errors, including the read-only Agent Workbench permit inspection, the how-to guide, the rewritten five-step demo and its persisted progress. The recorded old purchase transaction returned 200 through the new Sui GraphQL index fallback with `source: "sui_graphql_index"` after the public full node pruned its checkpoint. The public repository satisfies the CLAY checklist's public-repository requirement.
 
 
 ## Required environment variables
