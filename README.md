@@ -13,11 +13,11 @@ Alloca includes the **Testnet-verified backend and a deployed web application**:
 - [Frontend browser QA and motion report](docs/design/frontend-qa.md)
 - [Deployment runbook](docs/technical/deployment.md)
 
-## Judge demo and how-to guide
+## Demo and how-to guide
 
 Open **https://alloca-app.vercel.app/guide** for the plain-language guide to Alloca: the core rule, the four objects, every surface, what works without a wallet, and the full live flow. It includes a detailed app map for Merchant Studio, Customer Storefront, Agent Gateway, Protocol Explorer and the API docs.
 
-Open **https://alloca-app.vercel.app/demo** for the five-step live judge demo: grant a scoped permit as the customer, let the agent sign one hold in the Agent Workbench, pay as the customer, then verify the public receipt. A full live run takes about five minutes and needs **two distinct Sui Testnet wallets** (customer and agent) with a little Testnet SUI for gas. Steps 01 and 05 are read-only. Judges with one wallet or less time can use the **60-second proof path** on the demo page, or test grant/revoke signatures with the sample agent button on the Storefront; the contract requires `agent != customer`, so one address cannot complete both sides of a live hold. The same pages are available locally at `/demo` and `/guide`.
+Open **https://alloca-app.vercel.app/demo** for the five-step live demo: grant a scoped permit as the customer, let the agent sign one hold in the Agent Workbench, pay as the customer, then verify the public receipt. A full live run takes about five minutes and needs **two distinct Sui Testnet wallets** (customer and agent) with a little Testnet SUI for gas. Steps 01 and 05 are read-only. Visitors with one wallet or less time can use the **60-second proof path** on the demo page, or test grant/revoke signatures with the sample agent button on the Storefront; the contract requires `agent != customer`, so one address cannot complete both sides of a live hold. The same pages are available locally at `/demo` and `/guide`.
 
 ## Run locally
 

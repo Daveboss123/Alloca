@@ -88,7 +88,7 @@ export default function GuidePage() {
 
     <section className="guide-section guide-band" id="flow">
       <div className="shell">
-        <div className="section-head"><div><p className="eyebrow">THE FULL LIVE FLOW</p><h2>From a merchant&apos;s rules to a customer&apos;s receipt.</h2></div><p className="section-desc">These are the five moments of one real Testnet purchase. The <Link className="text-link" href="/demo" prefetch={false}>judge demo</Link> walks through steps 02–05 with live links.</p></div>
+        <div className="section-head"><div><p className="eyebrow">THE FULL LIVE FLOW</p><h2>From a merchant&apos;s rules to a customer&apos;s receipt.</h2></div><p className="section-desc">These are the five moments of one real Testnet purchase. The <Link className="text-link" href="/demo" prefetch={false}>demo</Link> walks through steps 02–05 with live links.</p></div>
         <ol className="guide-flow">
           {flow.map((step, index) => <li key={step.title}>
             <span className="guide-flow-num mono" aria-hidden="true">0{index + 1}</span>
@@ -150,6 +150,6 @@ export default function GuidePage() {
       </ul>
     </section>
 
-    <section className="closing shell" aria-labelledby="guide-closing"><div className="closing-panel"><div className="demo-closing-art" aria-hidden="true"><span>RESERVE</span><span>HOLD</span><span>PAY</span><Glyph name="wallet" size={52}/></div><div className="closing-copy"><p className="eyebrow"><span className="status-dot"/> READY TO TRY IT</p><h2 id="guide-closing">Run the five-step demo.</h2><p>Act as customer and agent with two Testnet wallets, or take the no-wallet proof path and inspect the recorded lifecycle.</p><Link href="/demo" className="button button--blue" prefetch={false}>Open the judge demo <Glyph name="north" size={13}/></Link></div></div></section>
+    <section className="closing shell" aria-labelledby="guide-closing"><div className="closing-panel"><div className="demo-closing-art" aria-hidden="true"><span>RESERVE</span><span>HOLD</span><span>PAY</span><Glyph name="wallet" size={52}/></div><div className="closing-copy"><p className="eyebrow"><span className="status-dot"/> READY TO TRY IT</p><h2 id="guide-closing">Run the five-step demo.</h2><p>Act as customer and agent with two Testnet wallets, or take the no-wallet proof path and inspect the recorded lifecycle.</p><Link href="/demo" className="button button--blue" prefetch={false}>Open the demo <Glyph name="north" size={13}/></Link></div></div></section>
   </main><SiteFooter/></>;
 }

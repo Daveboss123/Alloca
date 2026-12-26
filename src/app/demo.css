@@ -1,4 +1,4 @@
-/* Judge walkthrough, contextual demo hints, and homepage motion refinements. */
+/* Demo walkthrough, contextual demo hints, and homepage motion refinements. */
 
 .hero-line { display:block; overflow:hidden; padding-bottom:.09em; margin-bottom:-.09em; }
 .hero-line > span { display:block; }
@@ -82,6 +82,8 @@
 .demo-mobile-note { display:none; }
 .console-header nav .console-demo-link { color:#c4e0fb; }
 .panel-head-actions { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.console-intro-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.console-intro-actions .button { min-height:38px; font-size:13px; }
 .panel-head-actions .button { font-size:12px; min-height:32px; }
 .panel-small { font-size:11px; color:#9b978d; margin-top:-6px; }
 .sample-agent { justify-self:start; display:inline-flex; align-items:center; gap:5px; color:var(--blue-text); font-size:12px; padding:0; margin-top:-5px; background:none; border:0; }
@@ -154,7 +156,7 @@
   .demo-card h2 { font-size:20px; }
   .demo-brief dl { grid-template-columns:1fr 1fr; }
 }
-/* Judge demo v2, how-to guide, app map and live Agent Workbench. */
+/* Demo v2, how-to guide, app map and live Agent Workbench. */
 .demo-step-actions .demo-proof-link { display:inline-flex; align-items:center; gap:5px; color:var(--blue-text); font-size:12px; padding:5px 0; }
 .demo-proof-link:hover { text-decoration:underline; text-underline-offset:3px; }
 .demo-note { color:#a8a397; font-size:12px; line-height:1.45; border-left:2px solid #47443d; padding:3px 0 3px 10px; max-width:58ch; margin-top:10px; }
@@ -284,3 +286,7 @@
 .permit-created > div { min-width:0; }
 .permit-created strong { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
 .permit-created > a { margin-top:2px; }
+
+@media(max-width:620px){
+  .console-intro-actions{justify-content:flex-start}
+}

@@ -7,8 +7,8 @@ import { Glyph } from "@/components/marks";
 import { clay, demo, trace } from "@/lib/site/evidence";
 
 export const metadata: Metadata = {
-  title: "Judge demo",
-  description: "A five-step live Sui Testnet demo: grant an agent a limited permit, let it reserve one unit, then pay as the customer. Read-only proof links for judges without two wallets.",
+  title: "Demo",
+  description: "A five-step live Sui Testnet demo: grant an agent a limited permit, let it reserve one unit, then pay as the customer. Read-only proof links for visitors without two wallets.",
 };
 
 const repo = "https://github.com/Daveboss123/Alloca";
@@ -17,7 +17,7 @@ export default function DemoPage() {
   return <><SiteHeader/><main id="main" className="landing demo-page">
     <section className="demo-hero shell" aria-labelledby="demo-title">
       <div className="demo-hero-copy">
-        <p className="eyebrow demo-kicker"><span className="status-dot"/> CLAY / JUDGE DEMO · SUI TESTNET</p>
+        <p className="eyebrow demo-kicker"><span className="status-dot"/> CLAY / LIVE DEMO · SUI TESTNET</p>
         <h1 id="demo-title">Five steps.<br/>One real purchase.</h1>
         <p className="demo-lede">You will act as a customer and as an agent. Grant a narrow permission, let the agent hold one unit, then pay as the customer. The Yeti merchandise is fictional; every permit, hold and receipt is real Sui Testnet state.</p>
         <div className="hero-buttons demo-actions"><a className="button button--blue" href="#step-drop">Start with step 01 <Glyph name="arrow" size={14}/></a><Link className="button" href="/guide" prefetch={false}>How to use Alloca</Link></div>
@@ -53,7 +53,7 @@ export default function DemoPage() {
           <p className="eyebrow">THE REST OF THE APP</p>
           <h2>Where each part fits</h2>
           <div className="demo-links"><Link href="/guide" prefetch={false}>How to use Alloca <Glyph name="arrow" size={12}/></Link><Link href="/studio" prefetch={false}>Merchant Studio <Glyph name="arrow" size={12}/></Link><Link href="/gateway" prefetch={false}>Agent Gateway <Glyph name="arrow" size={12}/></Link><Link href="/explorer" prefetch={false}>Protocol Explorer <Glyph name="arrow" size={12}/></Link><Link href="/docs" prefetch={false}>REST and MCP docs <Glyph name="arrow" size={12}/></Link></div>
-          <p className="demo-small">Technical judges: <a className="text-link" href={repo} target="_blank" rel="noreferrer">GitHub repo</a>, <a className="text-link" href={`${repo}/blob/main/contracts/alloca/sources/protocol.move`} target="_blank" rel="noreferrer">Move contract</a>, <a className="text-link" href={`${repo}/blob/main/docs/technical/chain-evidence.md`} target="_blank" rel="noreferrer">chain evidence</a>.</p>
+          <p className="demo-small">Technical visitors: <a className="text-link" href={repo} target="_blank" rel="noreferrer">GitHub repo</a>, <a className="text-link" href={`${repo}/blob/main/contracts/alloca/sources/protocol.move`} target="_blank" rel="noreferrer">Move contract</a>, <a className="text-link" href={`${repo}/blob/main/docs/technical/chain-evidence.md`} target="_blank" rel="noreferrer">chain evidence</a>.</p>
         </div>
       </aside>
     </section>

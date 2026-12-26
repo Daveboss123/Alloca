@@ -32,6 +32,9 @@ async function mainTest() {
     const tab = (name) => page.getByRole("tab", { name, exact: typeof name === "string" });
     const fit = () => page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
     await go("/");
+    assert.equal(await page.locator(".site-actions").getByRole("link", { name: "Open app" }).getAttribute("href"), "/studio");
+    assert.equal(await page.getByRole("link", { name: "Start the demo" }).getAttribute("href"), "/demo");
+    assert.equal(await page.getByRole("link", { name: /judge/i }).count(), 0);
     await visible("SUI FULL NODE / YETI FLURRY COLLECTION");
     assert.equal(await page.locator(".landing > section").count(), 12);
     await screen("desktop-hero");
@@ -58,6 +61,8 @@ async function mainTest() {
     await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "For merchants" }).click();
     await page.getByRole("heading", { name: "Merchant Studio." }).waitFor();
     await page.getByRole("heading", { name: /Yeti Flurry Collection/ }).waitFor({ timeout: 30_000 });
+    assert.equal(await page.locator(".console-intro-actions").getByRole("link", { name: "View demo" }).getAttribute("href"), "/demo");
+    assert.equal(await page.locator(".console-header").getByRole("link", { name: "View demo" }).getAttribute("href"), "/demo");
     assert.equal((await fit()).scroll, (await fit()).client);
     await tab("Reservations").click(); await visible("Purchased");
     checks.push("mobile menu, Studio and live reservation records");
@@ -108,6 +113,7 @@ async function mainTest() {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await go("/demo"); await page.getByRole("heading", { name: /Five steps/ }).waitFor();
+    assert.equal(await page.locator(".site-actions").getByRole("link", { name: "Open app" }).getAttribute("href"), "/studio");
     assert.equal(await page.locator(".demo-step").count(), 5);
     assert.equal(await page.locator(".demo-appmap .app-map-card").count(), 5);
     assert.match((await page.locator(".demo-step .demo-tag").allTextContents()).join(" | "), /CUSTOMER WALLET.*AGENT WALLET.*CUSTOMER WALLET/);
