@@ -9,13 +9,13 @@ export function Brand({ className = "" }: { className?: string }) {
   return <Link className={`brand ${className}`} href="/" prefetch={false} aria-label="Alloca home"><Mark/>Alloca</Link>;
 }
 
-const navigation = [["Product", "/#product"], ["How it works", "/#how-it-works"], ["For merchants", "/studio"], ["For agents", "/gateway"], ["Security", "/#security"]] as const;
+const navigation = [["Product", "/#product"], ["How it works", "/#how-it-works"], ["How to use", "/guide"], ["For merchants", "/studio"], ["For agents", "/gateway"], ["Security", "/#security"]] as const;
 
 export function SiteHeader() {
   const menu = useRef<HTMLDetailsElement>(null);
   const close = () => { if (menu.current) menu.current.open = false; };
   return <>
-    <div className="announcement"><Link href="/demo" prefetch={false}><span className="status-dot"/> Sui Testnet live <span aria-hidden="true">·</span> Start the 3-minute demo <Glyph name="north" size={12}/></Link></div>
+    <div className="announcement"><Link href="/demo" prefetch={false}><span className="status-dot"/> Sui Testnet live <span aria-hidden="true">·</span> Start the five-step judge demo <Glyph name="north" size={12}/></Link></div>
     <header className="site-header"><div className="shell site-header-inner">
       <Brand/>
       <nav className="site-nav" aria-label="Main navigation">{navigation.map(([name,url])=><Link key={name} href={url} prefetch={false}>{name}</Link>)}</nav>
@@ -29,7 +29,7 @@ export function SiteHeader() {
 }
 
 const footerGroups = [
-  { title: "Product", links: [["How it works", "/#how-it-works"], ["Judge walkthrough", "/demo"], ["Merchant Studio", "/studio"], ["Storefront", "/store"], ["Security", "/#security"]] },
+  { title: "Product", links: [["How it works", "/#how-it-works"], ["How to use Alloca", "/guide"], ["Judge demo", "/demo"], ["Merchant Studio", "/studio"], ["Storefront", "/store"], ["Security", "/#security"]] },
   { title: "Build", links: [["Agent Gateway", "/gateway"], ["Protocol Explorer", "/explorer"], ["Documentation", "/docs"], ["Sui Testnet", scanTx(demo.publication)]] },
 ];
 export function SiteFooter() {

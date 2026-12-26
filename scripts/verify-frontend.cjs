@@ -78,7 +78,12 @@ async function mainTest() {
     await page.getByRole("button", { name: "Run request" }).click();
     await page.locator(".gateway-response pre").getByText(/reservationMatched/).waitFor({ timeout: 30_000 });
     assert.match(await page.locator(".gateway-response pre").innerText(), /"reservationMatched": true/);
-    checks.push("Gateway real requests and exact reservation verification");
+    await page.getByLabel("Customer permit ID").fill("0x14b0ff3262a6e49264179c73c24405b128b268e5d11823ae56c9df47c212e855");
+    await page.getByRole("button", { name: "Inspect permit", exact: true }).click();
+    await visible("This permit cannot place a new hold.");
+    assert.match(await page.locator(".workbench-permit .tone").innerText(), /Expired|Exhausted|Revoked/);
+    assert.equal(await page.getByRole("button", { name: /Review and sign reservation/ }).count(), 0);
+    checks.push("Gateway real requests, exact reservation verification and read-only Agent Workbench");
 
     await go(`/explorer?transaction=${duplicate}`);
     await visible("Rejected on-chain"); await visible("ACTIVE_RESERVATION_EXISTS");
@@ -93,16 +98,32 @@ async function mainTest() {
     assert.equal((await fit()).scroll, (await fit()).client);
     checks.push("Docs and mobile layout");
 
+    await go("/guide"); await page.getByRole("heading", { name: /Here is how to use it/ }).waitFor();
+    assert.equal(await page.locator(".guide-flow > li").count(), 5);
+    assert.equal(await page.locator(".app-map-card").count(), 5);
+    await page.getByRole("heading", { name: /What each surface does/ }).waitFor();
+    await visible("What a live run needs:");
+    assert.equal((await fit()).scroll, (await fit()).client);
+    checks.push("how-to-use guide, app map and mobile layout");
+
+    await page.setViewportSize({ width: 1440, height: 900 });
     await go("/demo"); await page.getByRole("heading", { name: /Five steps/ }).waitFor();
     assert.equal(await page.locator(".demo-step").count(), 5);
+    assert.equal(await page.locator(".demo-appmap .app-map-card").count(), 5);
+    assert.match((await page.locator(".demo-step .demo-tag").allTextContents()).join(" | "), /CUSTOMER WALLET.*AGENT WALLET.*CUSTOMER WALLET/);
+    await visible("Grant one agent a real permission.");
+    await visible("Let the agent place the hold.");
+    const reset = page.getByRole("button", { name: "Reset progress" });
+    if (await reset.isEnabled()) await reset.click();
     await page.getByRole("button", { name: "Mark step done" }).first().click();
     await visible("1 of 5");
     await page.reload({ waitUntil: "domcontentloaded" });
     await visible("1 of 5");
     await page.getByRole("button", { name: "Reset progress" }).click();
     await visible("0 of 5");
+    await page.setViewportSize({ width: 390, height: 844 });
     assert.equal((await fit()).scroll, (await fit()).client);
-    checks.push("guided walkthrough, persisted progress and mobile layout");
+    checks.push("five-step live demo, role labels, persisted progress, app map and mobile layout");
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ checks, errors }));
   } finally { await browser.close(); }

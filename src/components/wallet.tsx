@@ -42,7 +42,7 @@ export function WalletButton() {
 }
 
 type WriteState = { phase: "preparing" | "signing" | "pending" | "confirmed" | "failed"; message: string; digest?: string };
-export function useWalletWrite(after?: () => void) {
+export function useWalletWrite(after?: (result: { digest: string; input: ProposalInput }) => void) {
   const kit=useDAppKit();
   const wallet=useCustomerWallet();
   const lock=useRef(false);
@@ -73,7 +73,7 @@ export function useWalletWrite(after?: () => void) {
         try {
           const {transaction:confirmed}=await readApi<ReadOf<"transaction">>(`transactions/${digest}`);
           if(confirmed.status==="failed"){setStatus({phase:"failed",message:confirmed.error?.message??"The transaction was rejected on-chain.",digest});return;}
-          setStatus({phase:"confirmed",message:`${label} confirmed on Sui Testnet.`,digest}); after?.(); return;
+          setStatus({phase:"confirmed",message:`${label} confirmed on Sui Testnet.`,digest}); after?.({digest,input}); return;
         } catch(e) { if(e instanceof RequestError && ![404,429,503].includes(e.status)) throw e; }
         await new Promise((resolve)=>setTimeout(resolve,900));
       }

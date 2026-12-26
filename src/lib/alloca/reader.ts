@@ -1,6 +1,6 @@
 import { bcs } from "@mysten/sui/bcs";
 import { ObjectError, TransactionError } from "@mysten/sui/client";
-import { SuiGrpcClient } from "@mysten/sui/grpc";
+import { RpcError, SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { deriveDynamicFieldID, normalizeSuiAddress, normalizeStructTag } from "@mysten/sui/utils";
 import { z } from "zod";
@@ -23,6 +23,29 @@ const eventPage = z.object({ checkpoint: checkpointSchema, events: z.object({ pa
   sequenceNumber: integer, timestamp: z.string().nullable(), transaction: z.object({ digest: z.string() }),
   sender: z.object({ address: z.string() }), contents: z.object({ bcs: z.string(), type: z.object({ repr: z.string() }) }),
 })) }) });
+// The public full node prunes old transactions. The index retains them, so this is the
+// fallback read for a digest the full node can no longer serve. It is still chain data,
+// read from Sui's index rather than from the live full node.
+const indexedTransactionSchema = z.object({
+  chainIdentifier: z.string(),
+  transaction: z.object({
+    digest: z.string(),
+    sender: z.object({ address: z.string() }).nullable(),
+    effects: z.object({
+      status: z.enum(["SUCCESS", "FAILURE"]),
+      checkpoint: checkpointSchema,
+      executionError: z.object({
+        abortCode: integer.nullable(),
+        function: z.object({ name: z.string() }).nullable(),
+        module: z.object({ name: z.string(), package: z.object({ address: z.string() }) }).nullable(),
+      }).nullable(),
+      events: z.object({ nodes: z.array(z.object({
+        contents: z.object({ bcs: z.string(), type: z.object({ repr: z.string() }) }),
+        sender: z.object({ address: z.string() }), sequenceNumber: integer, timestamp: z.string().nullable(),
+      })) }),
+    }),
+  }).nullable(),
+});
 const rejectionPage = z.object({ checkpoint: checkpointSchema, transactions: z.object({ pageInfo, nodes: z.array(z.object({
   digest: z.string(), sender: z.object({ address: z.string() }), transactionBcs: z.string().nullish(), effects: z.object({
     status: z.enum(["SUCCESS", "FAILURE"]), timestamp: z.string().nullable(), executionError: z.object({
@@ -36,6 +59,10 @@ const rejectionPage = z.object({ checkpoint: checkpointSchema, transactions: z.o
 function notFound(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
   return (err instanceof ObjectError || err instanceof TransactionError) && err.reason === "notFound";
+}
+
+function pruned(err: unknown): boolean {
+  return err instanceof RpcError && err.code === "OUT_OF_RANGE";
 }
 
 function indexedReserveDrops(transactionBcs: string | null | undefined, packageId: string) {
@@ -193,12 +220,48 @@ export class SuiReader implements ProtocolReader {
     return { name: key, data: eventLayouts[key].parse(bytes) } as ProtocolEvent;
   }
 
+  private async indexedTransaction(digest: string): Promise<TransactionEvidence> {
+    const result = await this.indexed(`query TransactionEvidence($digest: String!) {
+      chainIdentifier
+      transaction(digest: $digest) {
+        digest
+        sender { address }
+        effects {
+          status
+          checkpoint { sequenceNumber timestamp }
+          executionError { abortCode function { name } module { name package { address } } }
+          events(first: 50) { nodes { contents { bcs type { repr } } sender { address } sequenceNumber timestamp } }
+        }
+      }
+    }`, { digest }, indexedTransactionSchema);
+    const tx = result.transaction;
+    if (!tx) throw new ApiError("TRANSACTION_NOT_CONFIRMED", 404, "This Sui index does not know this digest yet. Retry or check the network.");
+    const explorerUrl = transactionUrl(this.config.network, digest);
+    const events = tx.effects.events.nodes.flatMap((item) => {
+      const event = this.event(item.contents.type.repr, Buffer.from(item.contents.bcs, "base64"));
+      return event ? [{ ...event, digest, eventIndex: item.sequenceNumber, sender: normalizeSuiAddress(item.sender.address), timestamp: item.timestamp, explorerUrl }] : [];
+    });
+    const failure = tx.effects.executionError;
+    const own = failure?.module?.name === "protocol" && normalizeSuiAddress(failure.module.package.address) === this.config.packageId;
+    const decoded = own ? moveFailure(failure?.abortCode) : null;
+    return {
+      digest: tx.digest, status: tx.effects.status === "SUCCESS" ? "confirmed" : "failed",
+      sender: tx.sender ? normalizeSuiAddress(tx.sender.address) : null, checkpoint: tx.effects.checkpoint.sequenceNumber,
+      error: tx.effects.status === "SUCCESS" ? null : decoded ?? { code: "TRANSACTION_FAILED", message: "Sui executed the transaction but it failed. Inspect the source transaction for details." },
+      events, explorerUrl, source: "sui_graphql_index",
+    };
+  }
+
   async transaction(digest: string): Promise<TransactionEvidence> {
     let result;
     try {
       result = await this.client.getTransaction({ digest, include: { events: true }, signal: signal() });
     } catch (error) {
+      // Once a public full node prunes a checkpoint range it returns OUT_OF_RANGE
+      // (or notFound). Fall back to the retained Sui index before reporting failure.
+      if ((notFound(error) || pruned(error)) && this.config.graphqlUrl) return this.indexedTransaction(digest);
       if (notFound(error)) throw new ApiError("TRANSACTION_NOT_CONFIRMED", 404, "This full node does not know this digest yet. Retry or check the network.");
+      if (pruned(error)) throw new ApiError("CHAIN_UNAVAILABLE", 503, "This full node has pruned this transaction and no index fallback is configured.");
       throw error;
     }
     const tx = result.Transaction ?? result.FailedTransaction;
@@ -214,7 +277,7 @@ export class SuiReader implements ProtocolReader {
     return {
       digest: tx.digest, status: tx.status.success ? "confirmed" : "failed", sender: normalizeSuiAddress(tx.sender), checkpoint: tx.checkpoint,
       error: tx.status.success ? null : decoded ?? { code: "TRANSACTION_FAILED", message: "Sui executed the transaction but it failed. Inspect the source transaction for details." },
-      events, explorerUrl,
+      events, explorerUrl, source: "sui_full_node",
     };
   }
 

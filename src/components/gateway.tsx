@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { addressLike, digestLike, readApi } from "@/lib/site/api";
 import { demo, trace } from "@/lib/site/evidence";
+import { AgentWorkbench } from "./agent-workbench";
 import { Console, DemoHint, Field, Panel } from "./console";
 import { DeveloperPanel } from "./landing-interactions";
 import { Glyph } from "./marks";
 import { AppLink, Copy, ReadState, Tone } from "./ui";
+import { WalletRoot } from "./wallet";
 
 export const toolList=[
   ["list_drops","Read","Discover active drops, optionally filtered by merchant."], ["get_drop_details","Read","Read prices, supply and the shared inventory state."],
@@ -19,6 +21,10 @@ export const toolList=[
 const operations = ["List active drops","Read drop policy","Inspect permit","Check eligibility","Prepare an unsigned hold","Verify a reservation"] as const;
 
 export function Gateway() {
+  return <WalletRoot><GatewayBody/></WalletRoot>;
+}
+
+function GatewayBody() {
   const [origin,setOrigin]=useState("");
   const [op,setOp]=useState(0);
   const [result,setResult]=useState<string>();
@@ -27,10 +33,11 @@ export function Gateway() {
   useEffect(()=>{setOrigin(window.location.origin);},[]);
   const endpoint=`${origin}/api/mcp`;
   return <Console surface="gateway" eyebrow="03 / AGENT GATEWAY" title="An integration, not a chatbot." description="Discover inventory, check a grant, and prepare a hold. Your agent signs with its own authorised wallet." action={<AppLink href="/docs">API documentation</AppLink>}>
-    <DemoHint step="STEP 04" title="Run a real request">Press Run request for a live catalog read. Then choose Verify a reservation and run the prefilled check. No wallet is needed.</DemoHint>
+    <DemoHint step="DEMO STEP 03" title="Let the agent place the hold" href="/demo#step-hold" linkLabel="Open demo step">Connect the agent wallet, paste the customer&apos;s permit below and sign one hold. No payment moves. Judges start at Step 01 in the demo; the rest of this page tests reads and unsigned proposals.</DemoHint>
     <div className="console-two gateway-top"><Panel title="Connect via MCP" eyebrow="STREAMABLE HTTP"><p className="panel-text">Add this server to a Streamable HTTP–compatible MCP client. Initialise it and list the real tools.</p><div className="endpoint-line"><code className="wrap-code">{endpoint}</code><Copy value={endpoint} name="Copy MCP URL" compact/></div><ol className="simple-steps"><li>Read a drop and its reservation policy.</li><li>Check the supplied permit and request a proposal.</li><li>Review, sign locally, submit, and verify the digest.</li></ol></Panel><Panel title="The signing boundary" eyebrow="RESERVATION ONLY"><div className="gateway-boundary"><Glyph name="terminal" size={23}/><span>Agent runtime</span><Glyph name="arrow" size={14}/><span>Unsigned proposal</span></div><p className="panel-text">Connect using the agent&apos;s own signer outside Alloca. A successful preparation is not a confirmed reservation. It never authorises customer payment.</p><AppLink href={trace(demo.reserve)}>Inspect a confirmed integration run</AppLink></Panel></div>
+    <AgentWorkbench/>
     <Panel title="Available MCP tools" eyebrow="LIVE PROTOCOL INTERFACE"><div className="tool-list">{toolList.map(([name,kind,text])=><div key={name}><code className="wrap-code">{name}</code><Tone state={kind==="Prepare"?"held":"active"}>{kind}</Tone><p>{text}</p></div>)}</div></Panel>
-    <Panel title="Try the actual API" eyebrow="READS AND UNSIGNED PROPOSALS"><div className="gateway-query"><form className="console-form" onSubmit={async (event)=>{
+    <Panel title="Try the actual API" eyebrow="READS AND UNSIGNED PROPOSALS"><p className="panel-text">These browser tests call the live REST API directly. They can read state, check eligibility, verify evidence and prepare an unsigned hold — but they never sign or submit. Use the Agent Workbench above to sign a hold in the browser, or connect an MCP client for automation.</p><div className="gateway-query"><form className="console-form" onSubmit={async (event)=>{
       event.preventDefault(); setResult(undefined);setError(undefined);setBusy(true);
       const fields=new FormData(event.currentTarget), text=(key:string)=>String(fields.get(key)??"").trim();
       try { let path="drops?state=active", body:unknown;

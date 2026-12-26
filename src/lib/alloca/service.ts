@@ -124,17 +124,22 @@ export class AllocaService {
 
   async events(input: EventFilters) { return { ...this.indexed(), ...await this.reader.events(input) }; }
   async rejections(input: RejectionFilters) { return { ...this.indexed(), ...await this.reader.rejections(input) }; }
-  async transaction(digest: string) { return { ...this.direct(), transaction: await this.reader.transaction(digest) }; }
+  private transactionSource(tx: { source?: string }) { return tx.source === "sui_graphql_index" ? this.indexed() : this.direct(); }
+  async transaction(digest: string) {
+    const transaction = await this.reader.transaction(digest);
+    return { ...this.transactionSource(transaction), transaction };
+  }
 
   async verifyReservation(digest: string, request: ReserveInput) {
     const { transaction } = await this.transaction(digest);
-    if (transaction.status === "failed") return { ...this.direct(), status: "failed" as const, transaction, reservation: null, reservationMatched: false };
+    const source = this.transactionSource(transaction);
+    if (transaction.status === "failed") return { ...source, status: "failed" as const, transaction, reservation: null, reservationMatched: false };
     const { dropId, permitId, customer, agent } = request;
     const match = transaction.events.find((ev) => ev.name === "ReservationCreated" &&
       ev.data.dropId === dropId && ev.data.permitId === permitId && ev.data.customer === customer && ev.data.agent === agent &&
       ev.sender === agent && transaction.sender === agent);
     if (!match || match.name !== "ReservationCreated") throw new ApiError("TRANSACTION_EVIDENCE_MISMATCH", 409, "The confirmed transaction does not prove this exact reservation request.");
-    return { ...this.direct(), status: "confirmed" as const, transaction, confirmedEvent: match, reservation: match.data, reservationMatched: true };
+    return { ...source, status: "confirmed" as const, transaction, confirmedEvent: match, reservation: match.data, reservationMatched: true };
   }
 
   private async reserveVerdict(input: ReserveInput) {

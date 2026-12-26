@@ -21,6 +21,7 @@ export type TransactionEvidence = {
   error: { code: string; message: string } | null;
   events: EventEvidence[];
   explorerUrl: string | null;
+  source?: "sui_full_node" | "sui_graphql_index";
 };
 export type Page<T> = { items: T[]; nextCursor: string | null };
 export type IndexedPage<T> = Page<T> & { indexCheckpoint: string; indexTimestamp: string };

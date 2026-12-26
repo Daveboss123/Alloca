@@ -14,7 +14,7 @@ The application is a standard Next.js 16 app. It has no database and needs no se
 | Protection | Vercel Authentication and password protection disabled for public access |
 | Data | Live Sui Testnet package and registry from [chain evidence](chain-evidence.md) |
 
-Verified on 12 December 2026: `/api/health`, `/api/v1/protocol`, `/store`, `/demo` and `/sitemap.xml` returned 200 on the public origin; the browser suite passed against the hosted URL, including the guided walkthrough; and an MCP client listed nine tools against both the local and hosted endpoints. The public repository satisfies the CLAY checklist's public-repository requirement.
+Verified on 26 December 2026 (local production build before deployment): the five-step judge demo, how-to guide, Agent Workbench read-only inspection and pruned-transaction fallback were tested with the browser suite. The hosted verification is recorded below after deployment.
 
 
 ## Required environment variables

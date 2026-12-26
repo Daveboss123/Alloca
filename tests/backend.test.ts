@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { RpcError } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { normalizeSuiAddress } from "@mysten/sui/utils";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -235,6 +236,52 @@ test("loopback browser origins accept Next host normalisation without allowing a
   checkOrigin(local("http://127.0.0.1:3000"), {});
   for (const origin of ["http://127.0.0.1:3001", "https://localhost:3000", "http://localhost.example:3000", "http://127.0.0.1:3000/path", "null"]) {
     assert.throws(() => checkOrigin(local(origin), {}), { code: "ORIGIN_FORBIDDEN" });
+  }
+});
+
+test("a pruned full-node transaction falls back to the Sui index with the same evidence shape", async () => {
+  const packageId = addr("0x5a33759870d94b6302aedf61d8315ca963cfed672feec3fc37571cf5925392ee");
+  const reader = new SuiReader({ network: "testnet", packageId, registryId: addr("0x4"), grpcUrl: "https://example.invalid", graphqlUrl: "https://graphql.example.invalid/graphql" });
+  const client = reader.client as unknown as { getChainIdentifier: () => Promise<{ chainIdentifier: string }>; getTransaction: () => Promise<never> };
+  const originalFetch = globalThis.fetch;
+  const originalChain = client.getChainIdentifier;
+  const originalTransaction = client.getTransaction;
+  const digest = "DXCUbp4ufTyfZFFzA2vs6NfpFvDGBMryfksXtc9bbB3Z";
+  client.getChainIdentifier = async () => ({ chainIdentifier: TESTNET_CHAIN_ID });
+  client.getTransaction = async () => { throw new RpcError("requested data below earliest available", "OUT_OF_RANGE"); };
+  globalThis.fetch = async (_input, init) => {
+    const body = JSON.parse(String(init?.body)) as { query: string; variables: { digest: string } };
+    assert.match(body.query, /TransactionEvidence/);
+    assert.equal(body.variables.digest, digest);
+    return Response.json({ data: {
+      chainIdentifier: TESTNET_CHAIN_ID,
+      transaction: {
+        digest, sender: { address: A },
+        effects: {
+          status: "SUCCESS", checkpoint: { sequenceNumber: 416793460, timestamp: "2026-12-11T19:41:57.317Z" }, executionError: null,
+          events: { nodes: [{
+            contents: { bcs: "7qdz9BfHaSIbC20k2YXkzByFebnd0FAngEsIPOVQwiUBAAAAAAAAAFgho7KPv9SOWrSTTuT9lkiiREx5vqAczyBUribPscJpjgvthOeRZm3ULvRUryfLj5KJXBo1j7wYf5SHG2pt5QkUsP8yYqbkkmQXnHPCRAWxKLJo5dEYI65Wyd9HwhLoVcVkoGaiAQAApfikZqIBAABAQg8AAAAAAA==", type: { repr: `${packageId}::protocol::ReservationCreated` } },
+            sender: { address: A }, sequenceNumber: 0, timestamp: "2026-12-11T19:41:57.317Z",
+          }] },
+        },
+      },
+    } });
+  };
+  try {
+    const tx = await reader.transaction(digest);
+    assert.equal(tx.status, "confirmed");
+    assert.equal(tx.sender, A);
+    assert.equal(tx.checkpoint, "416793460");
+    assert.equal(tx.events.length, 1);
+    assert.equal(tx.events[0]?.name, "ReservationCreated");
+    assert.equal(tx.events[0]?.data.reservationNumber, "1");
+    assert.equal(tx.events[0]?.digest, digest);
+    assert.equal(tx.source, "sui_graphql_index");
+    assert.equal(tx.explorerUrl, `https://suiscan.xyz/testnet/tx/${digest}`);
+  } finally {
+    globalThis.fetch = originalFetch;
+    client.getChainIdentifier = originalChain;
+    client.getTransaction = originalTransaction;
   }
 });
 

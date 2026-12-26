@@ -43,7 +43,7 @@ function StudioBody() {
     void write.submit(signer=>({action,signer,dropId:drop.id}),label);
   }
   return <Console surface="studio" eyebrow="01 / MERCHANT STUDIO" title="Merchant Studio." description="Set the rules for each drop and inspect exactly how its inventory moves." action={<WalletButton/>}>
-    <DemoHint step="FOR JUDGES" title="Read the merchant side without a wallet">The recorded drop belongs to the sample merchant. Inspect its terms, availability and reservations here; the wallet signature step lives in the Storefront.</DemoHint>
+    <DemoHint step="MERCHANT SIDE" title="Read the merchant workspace without a wallet" href="/guide#studio" linkLabel="How to use Alloca">The Yeti drop belongs to its recorded merchant wallet, so visitors can inspect its terms, inventory and reservations here but cannot change them. Connect your own Testnet wallet to create and manage a drop as its merchant.</DemoHint>
     {!wallet.address?<div className="console-note"><Glyph name="rules" size={20}/><div><strong>Read-only preview</strong><p>The recorded Testnet drop shows the workspace without a merchant wallet.</p></div><WalletButton/></div>:!wallet.testnet?<div className="console-note"><Glyph name="wallet" size={20}/><p>Connect a Sui Testnet account to manage inventory.</p></div>:null}
     <WriteFeedback status={write.status}/>
     <Tabs items={views} active={view} change={(index)=>{setView(index);setResPage(undefined);setActivityCursor(undefined);setForm(null);}} label="Merchant Studio" vertical className="studio-tabs" render={(name,i)=><><Glyph name={icons[i]} size={16}/><span>{name}</span></>}>
