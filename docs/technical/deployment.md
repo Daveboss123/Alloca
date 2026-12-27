@@ -16,7 +16,7 @@ The application is a standard Next.js 16 app. It has no database and needs no se
 
 Verified on 27 December 2026: the public origin returned 200 for `/`, `/guide`, `/demo`, `/studio`, `/store`, `/gateway`, `/explorer`, `/docs`, `/api/health`, `/api/v1/protocol`, `/sitemap.xml` and `/robots.txt` on deployment commit `62d3f0a` (READY on Vercel). The full browser suite passed against the hosted URL with zero console errors, including the new wallet setup links, Studio quickstart, MCP workflow tabs, Explorer Start here shortcuts, Guide and Demo updates. A real MCP SDK client connected to the hosted `/api/mcp`, listed nine tools and read two live Testnet drops. The previous deployment's checks on 26 December 2026 remain in the git history and [frontend QA](../design/frontend-qa.md).
 
-The interactive browser-wallet journey with two real wallet extensions is still pending a human run: see [manual browser-wallet QA](manual-browser-wallet-qa.md).
+The interactive browser-wallet journey with two real wallet extensions is partially complete: the one-wallet permit grant/revoke flow is confirmed with a real browser extension on Sui Testnet (permit `0x0bac349a86fdbfaa993c7970be76a3dfe38a9b68918d0e8460d5f5f3ab9dc322`; create digest `56PoYS4DMutiHNB6gqo28Jj7t9fwLpUUpJyQu3tS8Nsw`; revoke digest `7mTqLtb3jyDhhA5i3aFumM6xJXgxfURxLc9pjLGrELYD`). The remaining two-wallet agent hold + customer purchase path is documented in [manual browser-wallet QA](manual-browser-wallet-qa.md).
 
 
 ## Required environment variables
@@ -68,4 +68,4 @@ npm run start
 
 - The protocol is a disposable Testnet verification release, not an audited mainnet deployment.
 - The per-process rate guard is best-effort on serverless hosts that run several instances. Add a shared limiter before exposing paid or high-traffic writes.
-- The UI wallet flow has not been signed through a browser extension in this workspace; the signed Testnet lifecycle was verified separately with CLI keys. Follow [manual browser-wallet QA](manual-browser-wallet-qa.md) for the two-wallet browser run before claiming it passed.
+- The one-wallet UI wallet flow (permit grant and revoke) has been completed with a real browser wallet extension on Testnet; the full two-wallet agent hold + customer purchase browser journey is still pending. Follow [manual browser-wallet QA](manual-browser-wallet-qa.md) for the two-wallet run before claiming it passed.

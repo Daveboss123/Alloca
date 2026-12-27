@@ -1,6 +1,6 @@
 # Manual browser-wallet QA runbook
 
-**Status on 27 December 2026: not yet completed.** Automated browser checks cover read-only pages, API calls, the Agent Workbench inspection state and the wallet picker, but no wallet extension has approved a signature in this environment. The signed Testnet lifecycle in [chain evidence](chain-evidence.md) was produced with disposable CLI signers, not browser extensions. Do not mark the manual wallet journey as passed until a human completes this checklist against the public deployment.
+**Status on 27 December 2026: partially completed.** A real browser wallet extension completed the one-wallet **permit grant and revoke** journey with customer wallet `0xbd1ded1521026ecd67d10bc1db5adee1bf88d883723973d2c72be5679e797797` and the sample agent address on 26 December 2026. The confirmed Testnet evidence is recorded below. The full **two-wallet** journey — a real agent wallet signing a hold and the customer wallet purchasing before expiry — has not yet been evidenced in the browser; no reservation or receipt exists for that customer wallet on the Yeti drop. Do not mark the full journey as passed until a human completes the remaining steps against the public deployment.
 
 - Public site: **https://alloca-app.vercel.app**
 - Live drop: `0xeea773f417c769221b0b6d24d985e4cc1c8579b9ddd05027804b083ce550c225`
@@ -16,6 +16,24 @@
 3. Confirm the two addresses are different. The Move contract rejects a permit where `agent == customer`.
 4. Optional: a second browser profile keeps the customer and agent sessions separate so you can switch roles without disconnecting. Using one profile is also fine if you disconnect and reconnect the correct wallet at each switch.
 5. Keep the Protocol Explorer and a blank evidence table ready. Transaction digests, the permit ID and the receipt ID are public and safe to record. Do not record seed phrases or private keys.
+
+## Recorded real-wallet run — permit grant and revoke (26 December 2026)
+
+Observed through the public API on 27 December 2026:
+
+| Field | Confirmed value |
+|---|---|
+| Network | Sui Testnet |
+| Customer browser wallet | `0xbd1ded1521026ecd67d10bc1db5adee1bf88d883723973d2c72be5679e797797` |
+| Agent address on permit | Sample agent `0x8e0bed84e791666dd42ef454af27cb8f92895c1a358fbc187f94871b6a6de509` |
+| Drop | Yeti Flurry Collection `0xeea773f417c769221b0b6d24d985e4cc1c8579b9ddd05027804b083ce550c225` |
+| Permit ID | `0x0bac349a86fdbfaa993c7970be76a3dfe38a9b68918d0e8460d5f5f3ab9dc322` |
+| Permit creation digest | `56PoYS4DMutiHNB6gqo28Jj7t9fwLpUUpJyQu3tS8Nsw` — confirmed, `PermitCreated` |
+| Permit revocation digest | `7mTqLtb3jyDhhA5i3aFumM6xJXgxfURxLc9pjLGrELYD` — confirmed, `PermitRevoked` |
+| Permit limits | Max price `0.001 SUI`, one allowed use, expired at `1798278917952`; final status `revoked` |
+| Reservation / receipt for this customer on this drop | None at the time checked |
+
+This confirms the real browser wallet connection, permit review flow and wallet-extension approval for **permit creation and revocation** with the one-wallet sample agent path. It does not prove the two-wallet reservation and checkout path. Use the steps below with a distinct agent wallet to complete that remaining evidence.
 
 ## Evidence to capture
 
@@ -128,9 +146,10 @@ Run this separately from the successful purchase above, on a drop whose hold exp
 
 ## Sign-off
 
-- [ ] Main live journey completed end to end with two distinct browser wallets.
+- [x] One-wallet real browser wallet connection, permit grant and permit revoke completed with a browser extension (recorded above).
+- [ ] Main live two-wallet journey completed end to end with distinct customer and agent browser wallets (agent hold + customer purchase).
 - [ ] Expired-reservation cleanup path completed separately.
 - [ ] Evidence table filled with public IDs and digests only.
 - [ ] Any errors recorded with the stable Alloca code and browser console details.
 
-Record the result in [frontend QA](../design/frontend-qa.md) and the deployment notes once a human has completed the run. Until then, the interactive browser-wallet journey remains **unverified**.
+Record the result in [frontend QA](../design/frontend-qa.md) and the deployment notes once a human has completed the two-wallet run. Until then, the full interactive browser-wallet journey remains **partially verified**.
