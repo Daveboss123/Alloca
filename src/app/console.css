@@ -14,3 +14,52 @@
   .console-header nav{order:3;max-width:100%;overflow:auto;margin-top:4px;gap:5px}
   .console-header nav a{min-height:44px;padding-inline:7px}
 }
+
+/* Reservation countdown, expiry states and permit review. */
+.reservation-record { display:grid; gap:10px; }
+.reservation-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.reservation-countdown { display:inline-flex; align-items:center; gap:6px; min-height:28px; padding:4px 9px; border:1px solid #4b4a44; border-radius:4px; background:#171716; color:#c9c5ba; font:400 11px/1.2 var(--font-mono); white-space:nowrap; }
+.reservation-countdown strong { color:#e9f4ff; font-weight:500; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+.reservation-countdown--soon { border-color:#80613c; background:#281f15; color:#e7c08d; }
+.reservation-countdown--soon strong { color:#ffe0b3; }
+.reservation-countdown--checking, .reservation-countdown--pending { border-color:#4b5c70; background:#1b2430; color:#c7ddf5; white-space:normal; }
+.reservation-countdown--checking .status-dot { width:5px; height:5px; }
+.reservation-countdown--expired { border-color:#80613c; background:#261f17; color:#efbe7d; }
+.reservation-clock-note { color:#a19d93; font-size:11px; line-height:1.45; margin:0; max-width:64ch; }
+.permit-review { border-top:1px solid #48453f; margin-top:12px; padding-top:14px; }
+.permit-review h3 { font-size:25px; line-height:1.1; letter-spacing:-.028em; font-weight:400; margin:5px 0 12px; }
+.permit-review-list { margin:0 0 12px; border-top:1px solid #3b3934; }
+.permit-review-list > div { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:8px 0; border-bottom:1px solid #3b3934; font-size:13px; }
+.permit-review-list dt { color:#b7b1a6; flex:none; }
+.permit-review-list dd { text-align:right; min-width:0; margin:0; overflow-wrap:anywhere; }
+.permit-review-id { color:#9e9a90; font-size:11px; }
+.permit-review-muted { color:#9e9a90; font-size:11px; }
+.permit-review-statement { display:flex; align-items:flex-start; gap:9px; border:1px solid #445d78; background:#1b2531; border-radius:5px; padding:10px 11px; margin:10px 0; }
+.permit-review-statement > svg { color:#b8dbff; flex:none; margin-top:2px; }
+.permit-review-statement p { margin:0; color:#d8e9fb; font-size:13px; line-height:1.45; }
+.permit-review-notes { margin:0 0 12px; padding-left:18px; display:grid; gap:5px; color:#bcb8ad; font-size:12px; line-height:1.45; }
+.permit-review-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+@media(max-width:620px){ .permit-review-list > div { align-items:flex-start; } .permit-review-actions .button { flex:1 1 auto; } }
+
+/* Explorer verified-example shortcuts. */
+.explorer-start { border:1px solid #403e39; background:#1b1a19; border-radius:6px; padding:16px; margin-bottom:14px; }
+.explorer-start-head { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.9fr); gap:24px; align-items:end; margin-bottom:12px; }
+.explorer-start h2 { font-size:28px; line-height:1.1; letter-spacing:-.03em; font-weight:400; margin:4px 0 0; }
+.explorer-start-head > p { color:#b7b3a8; font-size:12px; line-height:1.5; margin:0; }
+.explorer-start-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 18px; border-top:1px solid #3b3934; }
+.explorer-start-link { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 10px; padding:11px 0; border-bottom:1px solid #3b3934; color:#dedad0; min-width:0; }
+.explorer-start-link .eyebrow { grid-column:1/-1; font-size:9px; color:#9fb9d6; }
+.explorer-start-link strong { font-weight:400; font-size:16px; line-height:1.2; letter-spacing:-.015em; }
+.explorer-start-link > svg { grid-column:2; grid-row:2; align-self:center; color:var(--blue-text); }
+.explorer-start-meta { grid-column:1/-1; display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; color:#9f9b91; font-size:11px; }
+.explorer-start-meta .mono { font-size:10px; color:#b6b1a5; overflow-wrap:anywhere; }
+.explorer-start-link:hover strong { color:#fff; text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:900px){ .explorer-start-head { grid-template-columns:1fr; gap:8px; align-items:start; } .explorer-start-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:620px){ .explorer-start { padding:12px; } .explorer-start-grid { grid-template-columns:1fr; } }
+
+/* Complete MCP workflow panel. */
+.mcp-boundary-steps { grid-template-columns:repeat(2,minmax(0,1fr)); display:grid; gap:7px 24px; margin:2px 0 15px; }
+.mcp-workflow-note { color:#b9b5aa; font-size:12px; line-height:1.5; margin:10px 0 0; max-width:90ch; }
+.mcp-workflow-note strong { color:#e8e5dc; font-weight:500; }
+.mcp-workflow .code-body pre { min-height:360px; }
+@media(max-width:620px){ .mcp-boundary-steps { grid-template-columns:1fr; } .mcp-workflow .code-body pre { min-height:0; } }

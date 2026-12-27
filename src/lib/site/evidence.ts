@@ -17,5 +17,7 @@ export const demo = {
 } as const;
 
 export const clay = "https://hackathon.lofitheyeti.com/";
+export const suiWalletGuide = "https://www.sui.io/get-started";
+export const suiFaucet = "https://faucet.sui.io/";
 export const scanTx = (id: string) => `https://suiscan.xyz/testnet/tx/${id}`;
 export const trace = (id: string) => `/explorer?transaction=${encodeURIComponent(id)}`;

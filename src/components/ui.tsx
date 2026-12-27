@@ -16,7 +16,7 @@ export function Copy({ value, name = "Copy", className = "", compact = false }: 
   }}><Glyph name={note === "Copied" ? "check" : "copy"} size={14}/>{!compact && (note === "Copied" ? "Copied" : name)}</button><span role="status" className={note.startsWith("Could not") ? "copy-error" : "sr-only"}>{note}</span></span>;
 }
 export function Identifier({ id, href, kind = "identifier" }: { id: string; href?: string | null; kind?: string }) {
-  return <span className="identifier"><span title={id} className="mono">{short(id)}</span><Copy compact value={id} name={`Copy ${kind}`}/>{href && <a className="icon-button" href={href} target="_blank" rel="noreferrer" aria-label={`View ${kind} on SuiScan`}><Glyph name="north" size={14}/></a>}</span>;
+  return <span className="identifier"><span title={id} className="mono">{short(id)}</span><Copy compact value={id} name={`Copy ${kind}`}/>{href && <a className="icon-button" href={href} target="_blank" rel="noopener noreferrer" aria-label={`View ${kind} on SuiScan`}><Glyph name="north" size={14}/></a>}</span>;
 }
 export function ReadState({ loading, error, empty, onRetry }: { loading?: boolean; error?: string; empty?: string; onRetry?: () => void }) {
   if (!loading && !error && !empty) return null;

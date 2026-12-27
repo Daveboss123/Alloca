@@ -43,7 +43,8 @@ const steps: Step[] = [
     todo: [
       "Connect the customer wallet, set to Sui Testnet.",
       "Open Grant permit, paste the agent wallet address you will use in Step 03 and keep the prefilled limits.",
-      "Click Review and sign permit, approve it, then copy the new permit ID from the confirmation or Agent permissions. Press Refresh if the list lags.",
+      "Click Review permission, check the summary, then click Review and sign permit and approve in your wallet.",
+      "Copy the new permit ID from the confirmation or Agent permissions. Press Refresh if the list lags.",
     ],
     expect: "A confirmed PermitCreated transaction and an active permit showing that agent address with 1 use left. Copy the permit ID — Step 03 needs it.",
     href: `/store/${demo.drop}#permits`,
@@ -76,7 +77,7 @@ const steps: Step[] = [
     description: "The hold is waiting, but it is not a purchase yet. Only the customer wallet can turn it into one, at the price recorded when the agent reserved.",
     todo: [
       "Switch back to the customer wallet and open the drop.",
-      "Under Your reservation, review the recorded price and deadline.",
+      "Under Your reservation, review the recorded price, deadline and countdown estimate.",
       "Click Review and pay, approve in your wallet and wait for confirmation.",
     ],
     expect: "A confirmed PurchaseCompleted transaction, a receipt in Purchase receipts and updated inventory and proceeds. The hold must still be inside its 5-minute deadline.",

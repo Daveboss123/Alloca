@@ -66,4 +66,4 @@ npm run start
 
 - The protocol is a disposable Testnet verification release, not an audited mainnet deployment.
 - The per-process rate guard is best-effort on serverless hosts that run several instances. Add a shared limiter before exposing paid or high-traffic writes.
-- The UI wallet flow has not been signed through a browser extension in this workspace; the signed Testnet lifecycle was verified separately with CLI keys.
+- The UI wallet flow has not been signed through a browser extension in this workspace; the signed Testnet lifecycle was verified separately with CLI keys. Follow [manual browser-wallet QA](manual-browser-wallet-qa.md) for the two-wallet browser run before claiming it passed.

@@ -35,6 +35,10 @@ async function mainTest() {
     assert.equal(await page.locator(".site-actions").getByRole("link", { name: "Open app" }).getAttribute("href"), "/studio");
     assert.equal(await page.getByRole("link", { name: "Start the demo" }).getAttribute("href"), "/demo");
     assert.equal(await page.getByRole("link", { name: /judge/i }).count(), 0);
+    for (const [name, href] of [["Storefront", "/store"], ["Studio", "/studio"], ["Gateway", "/gateway"], ["Explorer", "/explorer"], ["How to use", "/guide"]]) {
+      assert.equal(await page.locator(".site-nav").getByRole("link", { name, exact: true }).getAttribute("href"), href);
+    }
+    assert.equal(await page.locator(".hero").getByRole("link", { name: /Browse the Storefront/ }).getAttribute("href"), "/store");
     await visible("SUI FULL NODE / YETI FLURRY COLLECTION");
     assert.equal(await page.locator(".landing > section").count(), 12);
     await screen("desktop-hero");
@@ -58,14 +62,23 @@ async function mainTest() {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => scrollTo(0, 0)); await screen("mobile-hero");
     await page.locator(".mobile-site-menu summary").click();
-    await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "For merchants" }).click();
+    await page.getByRole("navigation", { name: "Mobile navigation" }).waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".mobile-site-menu").getAttribute("open"), null);
+    await page.locator(".mobile-site-menu summary").click();
+    await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Studio", exact: true }).click();
     await page.getByRole("heading", { name: "Merchant Studio." }).waitFor();
     await page.getByRole("heading", { name: /Yeti Flurry Collection/ }).waitFor({ timeout: 30_000 });
     assert.equal(await page.locator(".console-intro-actions").getByRole("link", { name: "View demo" }).getAttribute("href"), "/demo");
     assert.equal(await page.locator(".console-header").getByRole("link", { name: "View demo" }).getAttribute("href"), "/demo");
+    assert.equal(await page.locator(".merchant-quickstart-steps > li").count(), 9);
+    assert.equal(await page.locator(".merchant-quickstart").getByRole("button", { name: "Open Drops" }).count(), 1);
     assert.equal((await fit()).scroll, (await fit()).client);
+    await page.locator(".merchant-quickstart").getByRole("button", { name: "Open Drops" }).click();
+    await page.getByRole("heading", { name: "Testnet drops" }).waitFor();
+    assert.equal(await tab("Drops").getAttribute("aria-selected"), "true");
     await tab("Reservations").click(); await visible("Purchased");
-    checks.push("mobile menu, Studio and live reservation records");
+    checks.push("mobile menu keyboard, Studio quickstart and live reservation records");
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await go("/store"); await visible("Yeti Flurry Collection"); await screen("storefront");
@@ -77,6 +90,12 @@ async function mainTest() {
     checks.push("catalog, live terms and wallet dialog (no signature)");
 
     await go("/gateway");
+    assert.equal(await page.locator(".mcp-workflow .code-tabs [role=tab]").count(), 4);
+    await page.getByRole("tab", { name: "Sign as agent", exact: true }).click();
+    await page.locator(".mcp-workflow pre").getByText(/Transaction\.fromKind/).waitFor();
+    assert.match(await page.locator(".mcp-workflow pre").innerText(), /never signs/);
+    await page.getByRole("tab", { name: "Verify & errors", exact: true }).click();
+    await page.locator(".mcp-workflow pre").getByText(/reservationRequest/).waitFor();
     await page.getByRole("button", { name: "Run request" }).click();
     await page.locator(".gateway-response pre").getByText(/Yeti Flurry Collection/).waitFor({ timeout: 30_000 });
     await page.getByLabel("Operation").selectOption("5");
@@ -88,15 +107,26 @@ async function mainTest() {
     await visible("This permit cannot place a new hold.");
     assert.match(await page.locator(".workbench-permit .tone").innerText(), /Expired|Exhausted|Revoked/);
     assert.equal(await page.getByRole("button", { name: /Review and sign reservation/ }).count(), 0);
-    checks.push("Gateway real requests, exact reservation verification and read-only Agent Workbench");
+    checks.push("Gateway real requests, MCP workflow, exact verification and read-only Agent Workbench");
 
     await go(`/explorer?transaction=${duplicate}`);
+    assert.equal(await page.locator(".explorer-start-link").count(), 6);
+    const startLinks = await page.locator(".explorer-start-link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    assert.ok(startLinks.includes("/explorer?receipt=0x50c2975e32d051cb078abc3739b82b671d247f6bb4ce56fc611dd3ca2ec51a46"));
+    assert.ok(startLinks.includes("/explorer?transaction=8FZqBzzn2AteHtbDzj954BAUEXjBaayrtRP4WaVKbbKx"));
+    assert.ok(startLinks.includes("/explorer?transaction=6XKxZgVYwPznrKmp99rPgQiiTSK7WZJve7VaKW41iGBx"));
+    await visible("Rejected on-chain"); await visible("ACTIVE_RESERVATION_EXISTS");
+    await page.getByRole("link", { name: /Customer receipt/ }).click();
+    await page.getByRole("heading", { name: "Purchase receipt" }).waitFor({ timeout: 30_000 });
+    await visible("On-chain receipt");
+    await page.getByRole("link", { name: /Rejected duplicate reservation/ }).click();
+    await page.getByRole("heading", { name: "Transaction evidence" }).waitFor({ timeout: 30_000 });
     await visible("Rejected on-chain"); await visible("ACTIVE_RESERVATION_EXISTS");
     await tab("Purchases").click(); await visible("On-chain receipt");
     await tab("Rejections").click(); await page.getByLabel("Drop ID").fill(main);
     await page.getByRole("button", { name: "Inspect", exact: true }).click();
     await visible("ACTIVE_RESERVATION_EXISTS"); await screen("explorer");
-    checks.push("Explorer direct receipt, committed failure and scoped index");
+    checks.push("Explorer verified shortcuts, receipt, committed failure and scoped index");
 
     await go("/docs"); await visible("REST and MCP routes");
     await page.setViewportSize({ width: 390, height: 844 });
@@ -106,14 +136,24 @@ async function mainTest() {
     await go("/guide"); await page.getByRole("heading", { name: /Here is how to use it/ }).waitFor();
     assert.equal(await page.locator(".guide-flow > li").count(), 5);
     assert.equal(await page.locator(".app-map-card").count(), 5);
+    assert.equal(await page.locator(".wallet-setup").count(), 1);
+    assert.equal(await page.locator(".merchant-quickstart-steps > li").count(), 9);
+    assert.equal(await page.locator(".merchant-quickstart").getByRole("link", { name: /Open Merchant Studio/ }).getAttribute("href"), "/studio#drops");
+    const guideWallet = page.locator(".wallet-setup-links").getByRole("link", { name: /Find a Sui wallet/ });
+    assert.equal(await guideWallet.getAttribute("href"), "https://www.sui.io/get-started");
+    assert.equal(await guideWallet.getAttribute("target"), "_blank");
+    assert.match(await guideWallet.getAttribute("rel"), /noopener/);
+    assert.equal(await page.locator(".wallet-setup-links").getByRole("link", { name: /Testnet faucet/ }).getAttribute("href"), "https://faucet.sui.io/");
     await page.getByRole("heading", { name: /What each surface does/ }).waitFor();
     await visible("What a live run needs:");
     assert.equal((await fit()).scroll, (await fit()).client);
-    checks.push("how-to-use guide, app map and mobile layout");
+    checks.push("how-to-use guide, wallet setup, merchant quickstart, app map and mobile layout");
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await go("/demo"); await page.getByRole("heading", { name: /Five steps/ }).waitFor();
     assert.equal(await page.locator(".site-actions").getByRole("link", { name: "Open app" }).getAttribute("href"), "/studio");
+    assert.equal(await page.locator(".wallet-setup").count(), 1);
+    assert.equal(await page.locator(".wallet-setup-links").getByRole("link", { name: /Find a Sui wallet/ }).getAttribute("href"), "https://www.sui.io/get-started");
     assert.equal(await page.locator(".demo-step").count(), 5);
     assert.equal(await page.locator(".demo-appmap .app-map-card").count(), 5);
     assert.match((await page.locator(".demo-step .demo-tag").allTextContents()).join(" | "), /CUSTOMER WALLET.*AGENT WALLET.*CUSTOMER WALLET/);
@@ -129,7 +169,7 @@ async function mainTest() {
     await visible("0 of 5");
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal((await fit()).scroll, (await fit()).client);
-    checks.push("five-step live demo, role labels, persisted progress, app map and mobile layout");
+    checks.push("five-step live demo, role labels, wallet setup, persisted progress, app map and mobile layout");
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ checks, errors }));
   } finally { await browser.close(); }

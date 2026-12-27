@@ -9,7 +9,7 @@ export function Brand({ className = "" }: { className?: string }) {
   return <Link className={`brand ${className}`} href="/" prefetch={false} aria-label="Alloca home"><Mark/>Alloca</Link>;
 }
 
-const navigation = [["Product", "/#product"], ["How it works", "/#how-it-works"], ["How to use", "/guide"], ["For merchants", "/studio"], ["For agents", "/gateway"], ["Security", "/#security"]] as const;
+const navigation = [["Product", "/#product"], ["How it works", "/#how-it-works"], ["How to use", "/guide"], ["Storefront", "/store"], ["Studio", "/studio"], ["Gateway", "/gateway"], ["Explorer", "/explorer"], ["Security", "/#security"]] as const;
 
 export function SiteHeader() {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -35,8 +35,8 @@ const footerGroups = [
 export function SiteFooter() {
   return <footer className="site-footer"><div className="shell">
     <div className="foot-grid"><div className="foot-brand"><Brand/><p>Reservation infrastructure for human and agent commerce.</p></div>
-    {footerGroups.map(({title,links})=><div className="foot-links" key={title}><h2 className="eyebrow">{title}</h2>{links.map(([name,url])=>url.startsWith("/")?<Link key={name} href={url} prefetch={false}>{name}</Link>:<a key={name} href={url} target="_blank" rel="noreferrer">{name} <Glyph name="north" size={12}/></a>)}</div>)}
-    <div className="foot-links"><h2 className="eyebrow">Project</h2><a href={clay} target="_blank" rel="noreferrer">CLAY Hackathon <Glyph name="north" size={12}/></a><Link href="/docs#project" prefetch={false}>Testnet &amp; project notes</Link></div></div>
+    {footerGroups.map(({title,links})=><div className="foot-links" key={title}><h2 className="eyebrow">{title}</h2>{links.map(([name,url])=>url.startsWith("/")?<Link key={name} href={url} prefetch={false}>{name}</Link>:<a key={name} href={url} target="_blank" rel="noopener noreferrer">{name} <Glyph name="north" size={12}/></a>)}</div>)}
+    <div className="foot-links"><h2 className="eyebrow">Project</h2><a href={clay} target="_blank" rel="noopener noreferrer">CLAY Hackathon <Glyph name="north" size={12}/></a><Link href="/docs#project" prefetch={false}>Testnet &amp; project notes</Link></div></div>
     <div className="foot-base mono"><span>© {new Date().getUTCFullYear()} Alloca</span><span><span className="status-dot"/> Sui Testnet / Verification release</span></div>
   </div></footer>;
 }

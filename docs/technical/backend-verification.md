@@ -22,7 +22,7 @@ A successful backend release requires all of the following:
 | Check | Result |
 |---|---|
 | Clean install from `package-lock.json` | Passed (`npm ci --offline --ignore-scripts` after populating the npm cache) |
-| `npm test` | **15 passed, 0 failed**, including the MCP SDK client, the indexed Drop-filter regression, same-port browser origin normalisation, and the pruned-transaction GraphQL index fallback |
+| `npm test` | **18 passed, 0 failed** on 27 December 2026. Includes the MCP SDK client with workflow-snippet consistency, the indexed Drop-filter regression, same-port browser origin normalisation, the pruned-transaction GraphQL index fallback, countdown formatting/boundaries and permit-review validation. The previous 15-test run passed before this polish pass. |
 | `npm run typecheck` and `npm run build` | Both passed in the project workspace with Next.js 16.4.6 |
 | Running production backend on loopback | **Passed** at `http://127.0.0.1:3000` with the Testnet IDs in `.env.local` and no keys. The actual `/api/v1/protocol` response confirmed readiness and two public Testnet drops. During setup, an unconfigured process returned 503 and invalid input returned 400 as expected. |
 | Public Sui Testnet read-back via HTTP and MCP | **Passed.** REST verified the registry, terms, inventory, permitted scope, purchased hold and receipt, rejected payment, and expired cleanup. A real Streamable HTTP client listed all nine tools and verified the winning reservation by its digest and exact scope. |

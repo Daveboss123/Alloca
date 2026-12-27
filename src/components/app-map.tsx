@@ -5,8 +5,8 @@ const surfaces = [
   {
     id: "studio", index: "01", actor: "MERCHANT", title: "Merchant Studio", href: "/studio", link: "Open Merchant Studio",
     summary: "Publish limited inventory and manage the rules around it.",
-    now: "Inspect the Yeti drop's terms, availability, reservations and purchases in a read-only preview.",
-    wallet: "Connect as the merchant to create a drop, edit terms, activate, pause or close it, release expired holds and withdraw proceeds.",
+    now: "Inspect the Yeti drop's terms, availability, reservations and purchases in a read-only preview, and follow the merchant quickstart.",
+    wallet: "Connect as the merchant to create a drop, edit terms, activate, pause or close it, release expired holds and withdraw proceeds. Only the recorded merchant can manage it or withdraw; the payout address is fixed at creation.",
   },
   {
     id: "store", index: "02", actor: "CUSTOMER", title: "Customer Storefront", href: "/store", link: "Open Storefront",

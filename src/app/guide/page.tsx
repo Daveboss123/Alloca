@@ -3,6 +3,8 @@ import Link from "next/link";
 import { AppMap } from "@/components/app-map";
 import { SiteFooter, SiteHeader } from "@/components/chrome";
 import { Glyph } from "@/components/marks";
+import { MerchantQuickstart } from "@/components/merchant-quickstart";
+import { WalletSetup } from "@/components/wallet-setup";
 import { demo, trace } from "@/lib/site/evidence";
 
 export const metadata: Metadata = {
@@ -71,6 +73,10 @@ export default function GuidePage() {
       </aside>
     </section>
 
+    <section className="guide-section guide-band" aria-label="Before you start">
+      <div className="shell"><WalletSetup/></div>
+    </section>
+
     <section className="guide-section shell" id="what">
       <div className="section-head"><div><p className="eyebrow">WHAT ALLOCA IS</p><h2>Permission to reserve, not permission to spend.</h2></div><p className="section-desc">Alloca is reservation infrastructure, not a shop and not an AI agent. It is the rulebook and shared ledger that merchants, customers and agents use together.</p></div>
       <div className="guide-two">
@@ -102,6 +108,10 @@ export default function GuidePage() {
         </ol>
         <div className="guide-callout"><Glyph name="wallet" size={22}/><p><strong>What a live run needs:</strong> two distinct Sui Testnet wallet addresses — one customer, one agent — each with a little Testnet SUI for gas. Two browser profiles or two wallet extensions is the easiest setup. Move requires <span className="mono">agent ≠ customer</span>, so one address cannot complete both sides.</p></div>
       </div>
+    </section>
+
+    <section className="guide-section shell" aria-label="Merchant quickstart">
+      <MerchantQuickstart/>
     </section>
 
     <section className="guide-section shell" id="surfaces">

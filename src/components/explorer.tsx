@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { addressLike, digestLike, short, sui, timestamp } from "@/lib/site/api";
 import type { ReadOf, TxEvidence } from "@/lib/site/api";
@@ -12,6 +13,22 @@ import { AppLink, Identifier, ReadState, Tabs, Tone } from "./ui";
 const views=["Registry","Drops","Reservations","Permits","Purchases","Events","Rejections","Transactions"] as const;
 const eventLabel=(value:string)=>value.replace(/([a-z])([A-Z])/g,"$1 $2");
 
+const verifiedExamples = [
+  { label: "Successful reservation", tag: "Confirmed transaction", detail: "ReservationCreated · hold #1", href: trace(demo.reserve), id: demo.reserve },
+  { label: "Rejected duplicate reservation", tag: "Committed on-chain rejection", detail: "ACTIVE_RESERVATION_EXISTS", href: trace(demo.duplicate), id: demo.duplicate },
+  { label: "Expired reservation cleanup", tag: "Permissionless cleanup", detail: "One-unit expiry drop", href: trace(demo.cleanup), id: demo.cleanup },
+  { label: "Successful purchase", tag: "Confirmed transaction", detail: "PurchaseCompleted", href: trace(demo.purchase), id: demo.purchase },
+  { label: "Customer receipt", tag: "Receipt", detail: "Linked to the purchase digest", href: `/explorer?receipt=${demo.receipt}`, id: demo.receipt },
+  { label: "Testnet package publication", tag: "Package publication", detail: "Alloca Move package", href: trace(demo.publication), id: demo.publication },
+] as const;
+
+function VerifiedExamples() {
+  return <section className="explorer-start" aria-labelledby="explorer-start-title">
+    <div className="explorer-start-head"><div><p className="eyebrow">VERIFIED TESTNET EXAMPLES</p><h2 id="explorer-start-title">Start here.</h2></div><p>Open any recorded Sui Testnet record below. Successful transactions, a committed rejection, cleanup, a receipt and package publication can all be inspected without connecting a wallet.</p></div>
+    <div className="explorer-start-grid">{verifiedExamples.map((item) => <Link key={item.label} href={item.href} prefetch={false} className="explorer-start-link" aria-label={`${item.label} — ${item.tag}`}><span className="eyebrow">{item.tag}</span><strong>{item.label}</strong><span className="explorer-start-meta"><span>{item.detail}</span><span className="mono">{short(item.id)}</span></span><Glyph name="arrow" size={14}/></Link>)}</div>
+  </section>;
+}
+
 export function Explorer({ query }: { query: { transaction?:string; receipt?:string; permit?:string; drop?:string; view?:string } }) {
   const [view,setView]=useState(query.transaction?7:query.receipt?4:query.permit?3:query.view==="rejections"?6:query.drop?2:0);
   const [dropId,setDrop]=useState(addressLike(query.drop??"")?query.drop!:demo.drop);
@@ -20,6 +37,7 @@ export function Explorer({ query }: { query: { transaction?:string; receipt?:str
   const inspect=(id:string)=>{setDigest(id);setView(7);};
   return <Console surface="explorer" eyebrow="04 / PROTOCOL EXPLORER" title="Follow the evidence." description="Read Alloca’s public chain state, confirmed transactions and indexed activity. Sources are labelled separately." action={<AppLink href="/docs">Read the API docs</AppLink>}>
     <DemoHint step="DEMO STEP 05" title="Compare a purchase with a rejection" href="/demo#step-evidence" linkLabel="Open demo step">Open the recorded receipt, then the duplicate rejection. Both are committed Sui Testnet transactions, not sample rows. Wallet cancellations and pre-checks are never listed here.</DemoHint>
+    <VerifiedExamples/>
     <Tabs items={views} active={view} change={setView} label="Protocol evidence categories" className="explorer-tabs">
       {view===0&&<Registry/>}{view===1&&<Drops select={(id)=>{setDrop(id);setView(2);}}/>}
       {view===2&&<Reservations id={dropId} change={setDrop} select={(id)=>{setReceipt(id);setView(4);}}/>}{view===3&&<PermitLookup initial={query.permit}/>}

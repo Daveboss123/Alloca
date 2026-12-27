@@ -84,4 +84,19 @@ Point an MCP client that supports **Streamable HTTP** at `http://127.0.0.1:3000/
 | `release_expired_reservation` | `dropId`, `reservationNumber`, `customer`, `signer` | **Prepare only**; any signer may submit |
 | `get_transaction_details` | `digest`, optional `reservationRequest: { dropId, permitId, customer, agent }` | Read/verify the exact returned digest and reservation event |
 
+### Complete MCP workflow
+
+Use the actual nine tools in this order. The example assumes an MCP SDK client connected with Streamable HTTP (`@modelcontextprotocol/sdk@1.32.2` is pinned by this repository) and an agent runtime that owns the authorised agent signer.
+
+1. **Connect and discover.** Connect to `/api/mcp` and call `list_drops` (`{ state: "active", limit: 5 }`). `listTools` lists the nine tools above.
+2. **Read the terms.** Call `get_drop_details` and `get_drop_policy` with the chosen `dropId`.
+3. **Inspect the customer's grant.** Call `inspect_agent_permit` with the customer-issued `permitId` and confirm the permit's customer, agent and drop match the request.
+4. **Check eligibility (advisory).** Call `check_reservation_eligibility` with `{ dropId, permitId, customer, agent }`. A `false` verdict returns a stable error code such as `ACTIVE_RESERVATION_EXISTS`, `PERMIT_EXPIRED` or `DROP_SOLD_OUT`; no state is reserved.
+5. **Prepare the hold.** Call `reserve_drop_item` with the same request. It returns `status: "signature_required"`, `expectedSigner`, and an unsigned `transactionKind`. Preparation does not reserve inventory.
+6. **Sign in the agent runtime.** Reconstruct with `Transaction.fromKind(proposal.transactionKind)`, set the sender to the authorised agent, review the action/package/arguments/gas, and sign and submit with the agent's own Sui signer. Never send a key or signer to Alloca.
+7. **Verify the exact result.** Call `get_transaction_details` with `{ digest, reservationRequest: { dropId, permitId, customer, agent } }`. Only `status: "confirmed"` with `reservationMatched: true` proves the requested reservation; a failed or unrelated transaction does not. Query `get_reservation_status` for the reservation's current state.
+8. **Cleanup path.** For an elapsed hold, `release_expired_reservation` prepares an unsigned cleanup for any signer to submit. It does not release inventory until that transaction confirms, and it does not restore the consumed permit use.
+
+MCP tool failures return `isError: true` with `structuredContent.error = { code, message, details? }`. Common reservation codes are `PERMIT_AGENT_MISMATCH`, `PERMIT_CUSTOMER_MISMATCH`, `PERMIT_DROP_MISMATCH`, `PERMIT_REVOKED`, `PERMIT_EXPIRED`, `PERMIT_USAGE_EXHAUSTED`, `PRICE_LIMIT_EXCEEDED`, `ACTIVE_RESERVATION_EXISTS`, `DROP_SOLD_OUT` and `CUSTOMER_CLAIM_LIMIT_REACHED`. Only the customer signs checkout; no MCP tool can spend a customer's funds.
+
 Results have the REST envelope in `structuredContent` and a JSON text fallback. Tool schema violations return MCP parameter validation errors; backend rule failures return `isError: true` and a stable Alloca code. No tool can spend a customer's funds.

@@ -16,6 +16,7 @@ import { getConfig } from "../src/lib/alloca/config.ts";
 import { dropLayout, eventLayouts, reservationLayout } from "../src/lib/alloca/layout.ts";
 import { transactionFor } from "../src/lib/alloca/transactions.ts";
 import { SuiReader, TESTNET_CHAIN_ID } from "../src/lib/alloca/reader.ts";
+import { mcpWorkflowSnippet } from "../src/lib/site/snippets.ts";
 import type { DropRecord, PermitRecord, ReservationRecord } from "../src/lib/alloca/layout.ts";
 import type { EventEvidence, ProtocolConfig, ProtocolReader, TransactionEvidence } from "../src/lib/alloca/model.ts";
 
@@ -295,6 +296,15 @@ test("real MCP SDK client initializes, lists nine tools, reads and produces unsi
     await client.connect(transport);
     const { tools } = await client.listTools();
     assert.equal(tools.length, 9);
+    const workflow = [0, 1, 2, 3].map((tab) => mcpWorkflowSnippet(tab, "https://alloca.example")).join("\n");
+    const realNames = new Set(tools.map((tool) => tool.name));
+    const calledNames = new Set([...workflow.matchAll(/call\("([a-z_]+)"/g)].map((match) => match[1]));
+    assert.ok(calledNames.size >= 8, "The MCP workflow should call the real read, prepare and verify tools.");
+    for (const name of calledNames) assert.ok(realNames.has(name), `Unknown MCP tool in workflow example: ${name}`);
+    for (const name of realNames) assert.match(workflow, new RegExp(`\\b${name}\\b`), `Workflow example should mention ${name}`);
+    assert.match(workflow, /expectedSigner/);
+    assert.match(workflow, /reservationRequest/);
+    assert.match(workflow, /never signs/);
     const permit = await client.callTool({ name: "inspect_agent_permit", arguments: { permitId: P } });
     assert.notEqual(permit.isError, true, JSON.stringify(permit));
     assert.equal((permit.structuredContent as { ok: boolean }).ok, true);
