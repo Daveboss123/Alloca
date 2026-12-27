@@ -14,7 +14,9 @@ The application is a standard Next.js 16 app. It has no database and needs no se
 | Protection | Vercel Authentication and password protection disabled for public access |
 | Data | Live Sui Testnet package and registry from [chain evidence](chain-evidence.md) |
 
-Verified on 26 December 2026: the public origin returned 200 for `/`, `/guide`, `/demo`, `/gateway`, `/api/v1/protocol` and `/sitemap.xml` (which now includes `/guide`). The full browser suite passed against the hosted URL with zero console errors, including the read-only Agent Workbench permit inspection, the how-to guide, the rewritten five-step demo and its persisted progress. The recorded old purchase transaction returned 200 through the new Sui GraphQL index fallback with `source: "sui_graphql_index"` after the public full node pruned its checkpoint. The public repository satisfies the CLAY checklist's public-repository requirement.
+Verified on 27 December 2026: the public origin returned 200 for `/`, `/guide`, `/demo`, `/studio`, `/store`, `/gateway`, `/explorer`, `/docs`, `/api/health`, `/api/v1/protocol`, `/sitemap.xml` and `/robots.txt` on deployment commit `62d3f0a` (READY on Vercel). The full browser suite passed against the hosted URL with zero console errors, including the new wallet setup links, Studio quickstart, MCP workflow tabs, Explorer Start here shortcuts, Guide and Demo updates. A real MCP SDK client connected to the hosted `/api/mcp`, listed nine tools and read two live Testnet drops. The previous deployment's checks on 26 December 2026 remain in the git history and [frontend QA](../design/frontend-qa.md).
+
+The interactive browser-wallet journey with two real wallet extensions is still pending a human run: see [manual browser-wallet QA](manual-browser-wallet-qa.md).
 
 
 ## Required environment variables

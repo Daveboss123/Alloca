@@ -30,6 +30,22 @@ The production build runs at `http://127.0.0.1:3000/` on this workstation and at
 
 The read-only browser smoke is reproducible via `node scripts/verify-frontend.cjs` with `playwright-core` available through `NODE_PATH`, `AUDIT_BROWSER` pointing to Chrome, and `ALLOCA_PREVIEW_URL` targeting the running Testnet-backed app. `ALLOCA_UI_ARTIFACTS` enables screenshots. A POST used for historical verification reads evidence, not a transaction submission.
 
+## 27 December 2026 — final polish pass
+
+Rechecked the production build locally and the deployed commit `62d3f0a` at **https://alloca-app.vercel.app**. Earlier results above are retained as historical verification.
+
+| Check | Actual result |
+|---|---|
+| Automated tests | `npm test`: **18 passed, 0 failed**. New tests cover countdown formatting/boundaries/urgency, permit review validation (address, ceiling, expiry, uses), and MCP workflow consistency with the real nine tools. The existing 15 tests still pass. |
+| TypeScript and build | `npm run typecheck` and `npm run build` passed on 27 December 2026. |
+| Hosted browser suite | `node scripts/verify-frontend.cjs` against `https://alloca-app.vercel.app` passed all eight check groups with **zero console errors**. It covered the new header navigation, mobile menu Escape/close behaviour, Studio quickstart and `Open Drops`, wallet setup links, permit-review validation helpers, Agent Gateway's four-tab MCP workflow, Explorer's six **Start here** shortcuts (including navigation from inside Explorer), Guide wallet setup and Merchant quickstart, and Demo setup/progress. |
+| Responsive sweep | Local production build checked at **320, 390, 768, 1024, 1440 and 1920 px** on `/`, `/guide`, `/demo`, `/studio`, `/store`, the live drop, `/gateway`, `/explorer` and `/docs`: **0 horizontal overflow** and no external anchors missing `target="_blank"` + `rel="noopener noreferrer"`. |
+| Link audit | All internal destinations on those pages returned **200** (including every Explorer shortcut query). External links returned 200 on 27 December 2026, including the official wallet guide `https://www.sui.io/get-started`, the official faucet `https://faucet.sui.io/`, the CLAY hackathon page, the public GitHub repository/blob links and SuiScan Testnet evidence. |
+| Hosted routes and API | `/`, `/guide`, `/demo`, `/studio`, `/store`, `/gateway`, `/explorer`, `/docs`, `/api/health`, `/api/v1/protocol`, `/sitemap.xml` and `/robots.txt` returned **200** on the public origin. |
+| Hosted MCP client | A real `@modelcontextprotocol/sdk` Streamable HTTP client connected to `https://alloca-app.vercel.app/api/mcp`, listed all **9 tools**, and `list_drops` returned two live Testnet drops with `source: "sui_full_node"`. |
+| Move build/tests | Not rerun because no Move source or behaviour changed in this pass. The previously recorded **33 Move tests passed** remain the latest Move result. |
+| Manual wallet QA | **Still unverified.** No browser wallet extension was used for signing in this environment. Follow [manual browser-wallet QA](../technical/manual-browser-wallet-qa.md) with two distinct Sui Testnet wallets; the permit review, countdown expiry refresh and cleanup button are implemented and helper-tested but the interactive wallet-extension journey awaits that human run. |
+
 ## Frontend Atlas audit
 
 Ran the installed `motion-audit.mjs` for 15 scroll steps at **390, 768, 1440 and 1920 px**, in normal and reduced-motion mode, against the hosted `alloca-app` build. Across all eight runs: **0 px horizontal overflow**, **0 console errors**, **0 stuck invisible elements**; observed CLS was at most **0.011** at 390 px and p95 frame intervals stayed **16.8-16.9 ms**. One **116 ms** long animation frame remained at 1440 px in normal mode; there were no long frames in the other seven runs. These are headless lab observations with screenshot capture, not field-performance guarantees.
