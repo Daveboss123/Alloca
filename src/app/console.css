@@ -63,3 +63,9 @@
 .mcp-workflow-note strong { color:#e8e5dc; font-weight:500; }
 .mcp-workflow .code-body pre { min-height:360px; }
 @media(max-width:620px){ .mcp-boundary-steps { grid-template-columns:1fr; } .mcp-workflow .code-body pre { min-height:0; } }
+
+/* Keep catalog card internals aligned when one drop title wraps to two lines. */
+.drop-card { display:flex; flex-direction:column; }
+.drop-card-body { display:flex; flex-direction:column; flex:1; }
+.drop-card h2 { min-height:2.2em; }
+.drop-card .text-link { margin-top:auto; }
